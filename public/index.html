@@ -18,6 +18,13 @@
     .preview-panel { min-width: 0; padding: 1.25rem; }
     .section-title { color: #a78bfa; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin: 1.15rem 0 .7rem; }
     .section-title:first-child { margin-top: 0; }
+    details { border: 1px solid #27272a; border-radius: 8px; padding: .75rem; margin: 1rem 0; }
+    summary { cursor: pointer; color: #d4d4d8; font-size: .82rem; font-weight: 700; }
+    .color-note { color: #a1a1aa; font-size: .72rem; line-height: 1.4; margin: .7rem 0; }
+    .color-row { display: grid; grid-template-columns: minmax(80px, 1fr) 34px minmax(0, 1.8fr); gap: .55rem; align-items: center; margin: .6rem 0; }
+    .color-row input[type="color"] { width: 34px; height: 30px; padding: 2px; }
+    .color-row input[type="text"] { min-width: 0; }
+    .contrast { color: #a1a1aa; font-size: .72rem; margin-top: .7rem; }
     label { display: grid; gap: .4rem; margin: .8rem 0; color: #d4d4d8; font-size: .82rem; }
     input, select { width: 100%; background: #09090b; color: inherit; border: 1px solid #3f3f46; border-radius: 8px; padding: .65rem .7rem; font: inherit; }
     input:focus, select:focus { outline: 2px solid #8b5cf6; outline-offset: 1px; }
@@ -32,6 +39,9 @@
     .preview-label { display: flex; justify-content: space-between; gap: 1rem; color: #a1a1aa; font-size: .78rem; margin-bottom: .8rem; }
     .output { margin-top: 1rem; }
     .output label { margin-bottom: .4rem; }
+    .format-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .55rem; }
+    .format { padding: .55rem .7rem; background: transparent; border: 1px solid #3f3f46; color: #a1a1aa; font-size: .75rem; }
+    .format.active { color: #fafafa; border-color: #ef4444; background: #27272a; }
     .output-row { display: flex; gap: .5rem; }
     code { min-width: 0; flex: 1; display: block; overflow: auto; white-space: nowrap; background: #09090b; border: 1px solid #3f3f46; border-radius: 8px; padding: .7rem; color: #d4d4d8; font-size: .75rem; }
     button { border: 0; border-radius: 8px; padding: .7rem .9rem; background: #8b5cf6; color: white; cursor: pointer; font: inherit; font-weight: 700; white-space: nowrap; }
@@ -97,13 +107,18 @@
             <option value="transparent">Transparent</option>
           </select>
         </label>
-        <label>Accent color
-          <input id="accent" type="color" value="#a78bfa">
-        </label>
-        <label>Background color
-          <input id="background" type="color" value="#151b23">
-          <span class="check"><input id="background-default" type="checkbox" checked> Use theme default</span>
-        </label>
+        <details open>
+          <summary>Customize colors</summary>
+          <p class="color-note">Colors follow the selected theme until you override them.</p>
+          <label class="color-row"><span>Background</span><input id="background" type="color" value="#151b23"><input id="background-hex" type="text" value="151b23" maxlength="8" aria-label="Background hex color"></label>
+          <label class="color-row"><span>Track title</span><input id="text-color" type="color" value="#f1f5f9"><input id="text-hex" type="text" value="f1f5f9" maxlength="8" aria-label="Track title hex color"></label>
+          <label class="color-row"><span>Artist</span><input id="artist-color" type="color" value="#cbd5e1"><input id="artist-hex" type="text" value="cbd5e1" maxlength="8" aria-label="Artist hex color"></label>
+          <label class="color-row"><span>Timestamp</span><input id="meta-color" type="color" value="#94a3b8"><input id="meta-hex" type="text" value="94a3b8" maxlength="8" aria-label="Timestamp hex color"></label>
+          <label class="color-row"><span>Accent</span><input id="accent" type="color" value="#60a5fa"><input id="accent-hex" type="text" value="60a5fa" maxlength="8" aria-label="Accent hex color"></label>
+          <label class="color-row"><span>Now playing</span><input id="now-color" type="color" value="#60a5fa"><input id="now-hex" type="text" value="60a5fa" maxlength="8" aria-label="Now playing hex color"></label>
+          <label class="check"><input id="background-default" type="checkbox" checked> Use theme background</label>
+          <p class="contrast" id="contrast">Text contrast is calculated from the selected colors.</p>
+        </details>
         <label>Profile placement
           <select id="profile">
             <option value="header">Header</option>
@@ -129,16 +144,15 @@
       <section class="preview-panel">
         <div class="preview-label"><span>Live preview</span><span id="provider-label">ListenBrainz</span></div>
         <div class="output">
-          <label for="format">Copy embed as</label>
-          <div class="output-row">
-            <select id="format" aria-label="Copy format">
-              <option value="markdown">Markdown</option>
-              <option value="html">HTML</option>
-              <option value="url">Image URL</option>
-            </select>
-            <button id="copy" type="button">Copy</button>
+          <label>Copy embed as</label>
+          <div class="format-tabs" role="tablist">
+            <button type="button" class="format active" data-format="markdown">Markdown</button>
+            <button type="button" class="format" data-format="markdown-link">Markdown + link</button>
+            <button type="button" class="format" data-format="html">HTML</button>
+            <button type="button" class="format" data-format="auto">Auto light/dark</button>
           </div>
           <code id="output-code"></code>
+          <div class="output-row"><button id="copy" type="button">Copy snippet</button><button id="copy-url" type="button">Copy URL</button></div>
           <p id="status" aria-live="polite"></p>
         </div>
         <div class="preview-stage"><img id="preview" alt="Music widget preview"></div>
@@ -147,17 +161,56 @@
   </main>
   <script>
     const $ = id => document.getElementById(id);
-    const fields = ["user", "mode", "range", "limit", "theme", "accent", "background", "background-default", "profile", "footer", "radius", "width", "header", "art", "time", "username"];
+    const fields = ["user", "mode", "range", "limit", "theme", "profile", "footer", "radius", "width", "header", "art", "time", "username", "background-default"];
+    const themeColors = {
+      auto: ["151b23", "f1f5f9", "cbd5e1", "94a3b8", "60a5fa"],
+      dark: ["151b23", "f1f5f9", "cbd5e1", "94a3b8", "60a5fa"],
+      legacy: ["212121", "f5f5f5", "d4d4d4", "a3a3a3", "d51007"],
+      light: ["ffffff", "18181b", "52525b", "71717a", "7c3aed"],
+      nord: ["2e3440", "eceff4", "88c0d0", "a3b1c6", "88c0d0"],
+      catppuccin: ["1e1e2e", "cdd6f4", "b4befe", "9399b2", "f5c2e7"],
+      dracula: ["282a36", "f8f8f2", "bd93f9", "a7a9b5", "ff79c6"],
+      tokyonight: ["1a1b26", "c0caf5", "7aa2f7", "7982a9", "bb9af7"],
+      midnight: ["111827", "f9fafb", "c4b5fd", "9ca3af", "a78bfa"],
+      transparent: ["18181b", "e4e4e7", "a1a1aa", "71717a", "a78bfa"]
+    };
+    const colorPairs = [
+      ["background", "background-hex"],
+      ["text-color", "text-hex"],
+      ["artist-color", "artist-hex"],
+      ["meta-color", "meta-hex"],
+      ["accent", "accent-hex"],
+      ["now-color", "now-hex"]
+    ];
+    let selectedFormat = "markdown";
     let updateTimer;
-    function update() {
+
+    function setColor(inputId, hexId, value) {
+      const normalized = value.replace("#", "").slice(0, 6);
+      if (!/^[0-9a-f]{6}$/i.test(normalized)) return;
+      $(inputId).value = `#${normalized}`;
+      $(hexId).value = normalized;
+    }
+
+    function applyThemeDefaults() {
+      const values = themeColors[$("theme").value] || themeColors.dark;
+      colorPairs.slice(0, 5).forEach(([inputId, hexId], index) => setColor(inputId, hexId, values[index]));
+      setColor("now-color", "now-hex", values[4]);
+    }
+
+    function buildUrl(themeOverride) {
       const params = new URLSearchParams();
       params.set("user", $("user").value.trim());
       params.set("mode", $("mode").value);
       params.set("range", $("range").value);
       params.set("limit", $("limit").value);
-      params.set("theme", $("theme").value);
+      params.set("theme", themeOverride || $("theme").value);
       params.set("accent_color", $("accent").value.replace("#", ""));
       if (!$("background-default").checked) params.set("bg_color", $("background").value.replace("#", ""));
+      params.set("text_color", $("text-color").value.replace("#", ""));
+      params.set("artist_color", $("artist-color").value.replace("#", ""));
+      params.set("meta_color", $("meta-color").value.replace("#", ""));
+      params.set("now_color", $("now-color").value.replace("#", ""));
       params.set("profile", $("profile").value);
       params.set("footer", $("footer").value);
       params.set("radius", $("radius").value);
@@ -166,14 +219,19 @@
       if (!$("art").checked) params.set("art", "0");
       if (!$("time").checked) params.set("time", "0");
       if (!$("username").checked) params.set("username", "0");
-      const url = `${location.origin}/svg?${params}`;
+      return `${location.origin}/svg?${params}`;
+    }
+
+    function update() {
+      const url = buildUrl();
       $("preview").src = url;
       const outputs = {
         markdown: `![Recently played](${url})`,
-        html: `<img src="${url}" alt="Recently played music">`,
-        url
+        "markdown-link": `[![Recently played](${url})](https://listenbrainz.org/user/${encodeURIComponent($("user").value.trim())}/)`,
+        html: `<img src="${url}" alt="Recently played music" width="${$("width").value}">`,
+        auto: `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="${buildUrl("dark")}">\n  <source media="(prefers-color-scheme: light)" srcset="${buildUrl("light")}">\n  <img src="${buildUrl("dark")}" alt="Recently played music">\n</picture>`
       };
-      $("output-code").textContent = outputs[$("format").value];
+      $("output-code").textContent = outputs[selectedFormat];
       $("limit-value").textContent = $("limit").value;
       $("radius-value").textContent = `${$("radius").value}px`;
       $("width-value").textContent = `${$("width").value}px`;
@@ -185,11 +243,34 @@
       updateTimer = setTimeout(update, 250);
     }
     fields.forEach(id => $(id).addEventListener("input", scheduleUpdate));
-    $("format").addEventListener("change", update);
+    colorPairs.forEach(([inputId, hexId]) => {
+      $(inputId).addEventListener("input", () => {
+        $(hexId).value = $(inputId).value.replace("#", "");
+        scheduleUpdate();
+      });
+      $(hexId).addEventListener("input", () => {
+        setColor(inputId, hexId, $(hexId).value);
+        scheduleUpdate();
+      });
+    });
+    $("theme").addEventListener("change", () => {
+      applyThemeDefaults();
+      scheduleUpdate();
+    });
+    document.querySelectorAll(".format").forEach(button => button.addEventListener("click", () => {
+      selectedFormat = button.dataset.format;
+      document.querySelectorAll(".format").forEach(item => item.classList.toggle("active", item === button));
+      update();
+    }));
     $("copy").addEventListener("click", async () => {
       await navigator.clipboard.writeText($("output-code").textContent);
-      $("status").textContent = `${$("format").selectedOptions[0].text} copied to clipboard.`;
+      $("status").textContent = "Snippet copied to clipboard.";
     });
+    $("copy-url").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(buildUrl());
+      $("status").textContent = "URL copied to clipboard.";
+    });
+    applyThemeDefaults();
     update();
   </script>
 </body>

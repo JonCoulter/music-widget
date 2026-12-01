@@ -10,6 +10,7 @@ export interface Options {
   artistColor: string;
   metaColor: string;
   accent: string;
+  nowColor: string;
   radius: number;
   showHeader: boolean;
   showArtwork: boolean;
@@ -85,6 +86,7 @@ export function parseOptions(url: URL): Options {
     artistColor: hexParam(url.searchParams.get("artist_color"), palette.artist),
     metaColor: hexParam(url.searchParams.get("meta_color"), palette.meta),
     accent: hexParam(url.searchParams.get("accent_color") ?? url.searchParams.get("accent"), palette.accent),
+    nowColor: hexParam(url.searchParams.get("now_color"), palette.accent),
     radius,
     showHeader: boolParam(url.searchParams.get("header"), true),
     showArtwork: boolParam(url.searchParams.get("art"), true),
