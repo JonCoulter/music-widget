@@ -28,18 +28,24 @@ const modes: Options["mode"][] = ["smart", "obsession", "top", "recent", "now", 
 const ranges: Options["range"][] = ["all", "7day", "1month", "3month", "6month", "12month"];
 
 function stringParam(value: string | null): string | undefined {
-  return value && value.length <= 120 ? value : undefined;
+  return value && value.length <= 120 && !/[\u0000-\u001f\u007f]/.test(value) ? value : undefined;
 }
 
 function boolParam(value: string | null, fallback: boolean): boolean {
   if (value === null) return fallback;
-  return !["0", "false", "no", "off"].includes(value.toLowerCase());
+  const normalized = value.toLowerCase();
+  if (["1", "true", "yes", "on"].includes(normalized)) return true;
+  if (["0", "false", "no", "off"].includes(normalized)) return false;
+  return fallback;
 }
 
 function hexParam(value: string | null, fallback: string): string {
-  return value && /^(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)
-    ? `#${value}`
-    : fallback;
+  if (!value || !/^(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) return fallback;
+  const normalized = value.toLowerCase();
+  if (normalized.length === 3 || normalized.length === 4) {
+    return `#${Array.from(normalized).map((character) => character + character).join("")}`;
+  }
+  return `#${normalized}`;
 }
 
 export function parseOptions(url: URL): Options {
@@ -54,7 +60,8 @@ export function parseOptions(url: URL): Options {
     : "dark";
   const limit = Math.min(10, Math.max(1, Number.parseInt(url.searchParams.get("limit") ?? "5", 10) || 5));
   const width = Math.min(1000, Math.max(260, Number.parseInt(url.searchParams.get("width") ?? "400", 10) || 400));
-  const radius = Math.min(40, Math.max(0, Number.parseInt(url.searchParams.get("radius") ?? "10", 10) || 0));
+  const parsedRadius = Number.parseInt(url.searchParams.get("radius") ?? "", 10);
+  const radius = Number.isFinite(parsedRadius) ? Math.min(40, Math.max(0, parsedRadius)) : 10;
   const palettes: Record<Options["theme"], { background: string; text: string; artist: string; meta: string; accent: string }> = {
     auto: { background: "var(--widget-bg)", text: "var(--widget-text)", artist: "var(--widget-artist)", meta: "var(--widget-meta)", accent: "var(--widget-accent)" },
     dark: { background: "#151b23", text: "#e9eef5", artist: "#9fadbd", meta: "#7d8b9c", accent: "#58a6ff" },
