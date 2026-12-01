@@ -93,7 +93,7 @@ app.get("/svg", async (context) => {
     if (!result) throw new Error("Content unavailable");
     const artwork = new Map<string, string | undefined>();
     const verifiedArtwork = new Set<string>();
-    await Promise.all(result.tracks.map(async (track) => {
+    const resolveArtwork = async (track: typeof result.tracks[number]) => {
       const candidates = track.imageUrls?.length ? track.imageUrls : track.imageUrl ? [track.imageUrl] : [];
       if (track.imageUrl && candidates.length) {
         let resolved: string | undefined;
@@ -111,7 +111,15 @@ app.get("/svg", async (context) => {
         }
         artwork.set(track.imageUrl, resolved ?? candidates[0]);
       }
-    }));
+    };
+    if (options.requireArtwork) {
+      for (const track of result.tracks) {
+        await resolveArtwork(track);
+        if (verifiedArtwork.size >= options.limit) break;
+      }
+    } else {
+      await Promise.all(result.tracks.map(resolveArtwork));
+    }
     const tracks = options.requireArtwork
       ? result.tracks.filter((track) => track.imageUrl && verifiedArtwork.has(track.imageUrl)).slice(0, options.limit)
       : result.tracks.slice(0, options.limit);
