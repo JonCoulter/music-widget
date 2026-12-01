@@ -44,14 +44,15 @@ function cacheSeconds(env: Env): number {
   return Number.isFinite(parsed) ? Math.min(600, Math.max(10, parsed)) : 60;
 }
 
-async function svgResponse(context: any, svg: string, cacheControl = "public, max-age=60, stale-while-revalidate=300"): Promise<Response> {
+async function svgResponse(context: any, svg: string, cacheControl = "public, max-age=60, stale-while-revalidate=300", requestId?: string): Promise<Response> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(svg));
   const etag = `"${Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("")}"`;
   const headers = {
     "Content-Type": "image/svg+xml; charset=utf-8",
     "Cache-Control": cacheControl,
     "ETag": etag,
-    "X-Content-Type-Options": "nosniff"
+    "X-Content-Type-Options": "nosniff",
+    ...(requestId ? { "X-Widget-Request-Id": requestId } : {})
   };
   if (context.req.header("If-None-Match") === etag) return context.body(null, 304, headers);
   return context.body(svg, 200, headers);
@@ -105,8 +106,10 @@ app.get("/art", async (context) => {
 
 app.get("/svg", async (context) => {
   const startedAt = Date.now();
+  const requestId = crypto.randomUUID();
+  let phase = "options";
   const options = parseOptions(new URL(context.req.url));
-  if (!options.user) return svgResponse(context, renderError("Add ?user=your-username", options.width, options), "no-store");
+  if (!options.user) return svgResponse(context, renderError("Add ?user=your-username", options.width, options), "no-store", requestId);
 
   const key = new URL(context.req.url).pathname + new URL(context.req.url).search;
   const cached = cache.get(key);
@@ -115,15 +118,18 @@ app.get("/svg", async (context) => {
       user: options.user,
       mode: options.mode,
       range: options.range,
+      requestId,
+      phase: "cache",
       outcome: "success",
       cache: "hit",
       latencyMs: Date.now() - startedAt,
       trackCount: cached.trackCount
     });
-    return svgResponse(context, cached.value);
+    return svgResponse(context, cached.value, "public, max-age=60, stale-while-revalidate=300", requestId);
   }
 
   try {
+    phase = "content";
     const contentLimit = options.requireArtwork ? Math.min(24, options.limit * 5) : options.limit;
     const contentKey = `v3|${options.user.toLowerCase()}|${options.mode}|${options.range}|${contentLimit}`;
     const contentCached = contentCache.get(contentKey);
@@ -168,6 +174,7 @@ app.get("/svg", async (context) => {
       }
     }
     if (!result) throw new Error("Content unavailable");
+    phase = "stats";
     let widgetStats = result.stats;
     if (options.stats !== "off") {
       const statsKey = options.user.toLowerCase();
@@ -184,6 +191,7 @@ app.get("/svg", async (context) => {
         }).catch(() => undefined));
       }
     }
+    phase = "artwork";
     const artwork = new Map<string, string | undefined>();
     const resolveTrackArtwork = async (track: typeof result.tracks[number]) => {
       const candidates = track.imageUrls?.length ? track.imageUrls : track.imageUrl ? [track.imageUrl] : [];
@@ -210,6 +218,7 @@ app.get("/svg", async (context) => {
       ? result.tracks.filter((track) => track.imageUrl && artwork.get(track.imageUrl)).slice(0, options.limit)
       : result.tracks.slice(0, options.limit);
     if (!tracks.length) throw new Error("No tracks with available album art found");
+    phase = "render";
     const svg = renderCard(options, tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, widgetStats);
     boundedSet(cache, key, {
       value: svg,
@@ -220,17 +229,21 @@ app.get("/svg", async (context) => {
       user: options.user,
       mode: options.mode,
       range: options.range,
+      requestId,
+      phase,
       outcome: "success",
       cache: "miss",
       latencyMs: Date.now() - startedAt,
       trackCount: tracks.length
     });
-    return svgResponse(context, svg);
+    return svgResponse(context, svg, "public, max-age=60, stale-while-revalidate=300", requestId);
   } catch (error) {
     recordUsage(context.env, {
       user: options.user,
       mode: options.mode,
       range: options.range,
+      requestId,
+      phase,
       outcome: "error",
       cache: "miss",
       latencyMs: Date.now() - startedAt,
@@ -238,7 +251,7 @@ app.get("/svg", async (context) => {
       errorCode: "content_unavailable"
     });
     const svg = renderError(error instanceof Error ? error.message : "Music service unavailable", options.width, options);
-    return svgResponse(context, svg, "no-store");
+    return svgResponse(context, svg, "no-store", requestId);
   }
 });
 

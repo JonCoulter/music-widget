@@ -1,9 +1,11 @@
 import type { Env } from "./types";
 
 export interface UsageEvent {
+  requestId: string;
   user: string;
   mode: string;
   range: string;
+  phase: string;
   outcome: "success" | "error";
   cache: "hit" | "miss";
   latencyMs: number;
@@ -29,14 +31,25 @@ export function recordUsage(env: Env, event: UsageEvent): void {
         safeDimension(event.range),
         event.outcome,
         event.cache,
-        event.errorCode ? safeDimension(event.errorCode) : ""
+        event.errorCode ? safeDimension(event.errorCode) : "",
+        safeDimension(event.requestId),
+        safeDimension(event.phase)
       ],
-      doubles: [
-        Math.max(0, Math.round(event.latencyMs)),
-        Math.max(0, event.trackCount)
-      ],
-      indexes: ["widget_render", event.outcome, event.mode]
+      doubles: [Math.max(0, Math.round(event.latencyMs)), Math.max(0, event.trackCount)],
+      indexes: ["widget_render", event.outcome, event.mode, event.phase]
     });
+    if (event.outcome === "error") {
+      console.error(JSON.stringify({
+        type: "widget_error",
+        requestId: event.requestId,
+        user: safeDimension(event.user),
+        mode: event.mode,
+        range: event.range,
+        phase: event.phase,
+        errorCode: event.errorCode,
+        latencyMs: event.latencyMs
+      }));
+    }
   } catch {
     // Observability must not affect the widget response.
   }
