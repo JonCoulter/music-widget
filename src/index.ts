@@ -94,11 +94,15 @@ app.get("/svg", async (context) => {
     await Promise.all(result.tracks.map(async (track) => {
       if (track.imageUrl) artwork.set(track.imageUrl, await inlineArtwork(track.imageUrl, fetch));
     }));
-    const svg = renderCard(options, result.tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, result.stats);
+    const tracks = options.requireArtwork
+      ? result.tracks.filter((track) => track.imageUrl && artwork.get(track.imageUrl))
+      : result.tracks;
+    if (!tracks.length) throw new Error("No tracks with available album art found");
+    const svg = renderCard(options, tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, result.stats);
     cache.set(key, {
       value: svg,
       expires: Date.now() + cacheSeconds(context.env) * 1000,
-      trackCount: result.tracks.length
+      trackCount: tracks.length
     });
     recordUsage(context.env, {
       user: options.user,
@@ -107,7 +111,7 @@ app.get("/svg", async (context) => {
       outcome: "success",
       cache: "miss",
       latencyMs: Date.now() - startedAt,
-      trackCount: result.tracks.length
+      trackCount: tracks.length
     });
     return context.body(svg, 200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   } catch (error) {

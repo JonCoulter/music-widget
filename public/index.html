@@ -151,6 +151,7 @@
         <div class="checks compact">
           <label class="check"><input id="header" type="checkbox" checked> Title row</label>
           <label class="check"><input id="art" type="checkbox" checked> Album art</label>
+          <label class="check"><input id="require-art" type="checkbox"> Only tracks with art</label>
           <label class="check"><input id="time" type="checkbox" checked> Show timestamps</label>
         </div>
         <div class="settings-row">
@@ -182,7 +183,7 @@
   </main>
   <script>
     const $ = id => document.getElementById(id);
-    const fields = ["user", "mode", "range", "limit", "theme", "profile", "stats", "radius", "width", "header", "art", "time", "username", "picture", "background-default"];
+    const fields = ["user", "mode", "range", "limit", "theme", "profile", "stats", "radius", "width", "header", "art", "require-art", "time", "username", "picture", "background-default"];
     const themeColors = {
       auto: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "d51007"],
       dark: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "d51007"],
@@ -238,6 +239,7 @@
       params.set("width", $("width").value);
       if (!$("header").checked) params.set("header", "0");
       if (!$("art").checked) params.set("art", "0");
+      if ($("require-art").checked) params.set("art_required", "1");
       if (!$("time").checked) params.set("time", "0");
       if (!$("username").checked) params.set("username", "0");
       if (!$("picture").checked) params.set("picture", "0");

@@ -14,6 +14,7 @@ export interface Options {
   radius: number;
   showHeader: boolean;
   showArtwork: boolean;
+  requireArtwork: boolean;
   showTime: boolean;
   showUsername: boolean;
   showPicture: boolean;
@@ -96,6 +97,7 @@ export function parseOptions(url: URL): Options {
     radius,
     showHeader: boolParam(url.searchParams.get("header"), true),
     showArtwork: boolParam(url.searchParams.get("art"), true),
+    requireArtwork: boolParam(url.searchParams.get("art"), true) && boolParam(url.searchParams.get("art_required"), false),
     showTime: boolParam(url.searchParams.get("time"), true),
     showUsername: boolParam(url.searchParams.get("username"), true),
     showPicture: boolParam(url.searchParams.get("picture"), true),

@@ -12,7 +12,7 @@ You can also use the endpoint directly:
 ![Recently played](https://music-widget.joncoulter.workers.dev/svg?user=joncoulter)
 ```
 
-The default card shows listening history. Other modes include now playing, smart mix, weekly favorites, top tracks, themes, profile stats, artwork, timestamps, colors, layout, and light/dark auto mode.
+The default card shows listening history. Other modes include now playing, smart mix, weekly favorites, top tracks, themes, profile stats, artwork filtering, timestamps, colors, layout, and light/dark auto mode.
 
 ## Develop
 
