@@ -147,6 +147,7 @@
   <script>
     const $ = id => document.getElementById(id);
     const fields = ["user", "mode", "range", "limit", "theme", "accent", "background", "profile", "footer", "radius", "width", "header", "art", "time", "username"];
+    let updateTimer;
     function update() {
       const params = new URLSearchParams();
       params.set("user", $("user").value.trim());
@@ -177,7 +178,11 @@
       $("width-value").textContent = `${$("width").value}px`;
       $("status").textContent = "";
     }
-    fields.forEach(id => $(id).addEventListener("input", update));
+    function scheduleUpdate() {
+      clearTimeout(updateTimer);
+      updateTimer = setTimeout(update, 250);
+    }
+    fields.forEach(id => $(id).addEventListener("input", scheduleUpdate));
     $("format").addEventListener("change", update);
     $("copy").addEventListener("click", async () => {
       await navigator.clipboard.writeText($("output-code").textContent);

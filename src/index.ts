@@ -8,6 +8,10 @@ import { recordUsage } from "./usage";
 
 const app = new Hono<{ Bindings: Env }>();
 const cache = new Map<string, { expires: number; value: string; trackCount: number }>();
+const contentCache = new Map<string, {
+  expires: number;
+  result: Awaited<ReturnType<typeof getWidgetContent>>;
+}>();
 
 function cacheSeconds(env: Env): number {
   const parsed = Number.parseInt(env.UPSTREAM_CACHE_SECONDS ?? "60", 10);
@@ -42,10 +46,19 @@ app.get("/svg", async (context) => {
   }
 
   try {
-    const result = await getWidgetContent(options.user, options.mode, options.range, options.limit, {
-      fetch: (input, init) => fetch(input, init),
-      env: context.env
-    });
+    const contentKey = `${options.user.toLowerCase()}|${options.mode}|${options.range}|${options.limit}`;
+    const contentCached = contentCache.get(contentKey);
+    let result = contentCached && contentCached.expires > Date.now() ? contentCached.result : undefined;
+    if (!result) {
+      result = await getWidgetContent(options.user, options.mode, options.range, options.limit, {
+        fetch: (input, init) => fetch(input, init),
+        env: context.env
+      });
+      contentCache.set(contentKey, {
+        result,
+        expires: Date.now() + cacheSeconds(context.env) * 1000
+      });
+    }
     const artwork = new Map<string, string | undefined>();
     await Promise.all(result.tracks.map(async (track) => {
       if (track.imageUrl) artwork.set(track.imageUrl, await inlineArtwork(track.imageUrl, fetch));
