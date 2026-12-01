@@ -1,0 +1,5 @@
+# Optional: enables the Last.fm provider.
+LASTFM_API_KEY=
+
+# Optional ListenBrainz API token for higher rate limits.
+LISTENBRAINZ_API_KEY=

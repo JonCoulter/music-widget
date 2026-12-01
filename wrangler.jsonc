@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "music-widget",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-03-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "UPSTREAM_CACHE_SECONDS": "60",
+    "ART_CACHE_SECONDS": "86400"
+  }
+}
