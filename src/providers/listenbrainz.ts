@@ -6,12 +6,16 @@ function text(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-function coverArtUrl(mapping: any): string | undefined {
+function coverArtUrls(mapping: any): string[] {
   const caaRelease = text(mapping?.caa_release_mbid);
   const caaId = text(mapping?.caa_id);
-  if (caaRelease && caaId) return `https://coverartarchive.org/release/${caaRelease}/${caaId}-500.jpg`;
+  const urls: string[] = [];
+  if (caaRelease && caaId) urls.push(`https://coverartarchive.org/release/${caaRelease}/${caaId}-500.jpg`);
   const releaseMbid = text(mapping?.release_mbid || mapping?.releaseMbid);
-  return releaseMbid ? `https://coverartarchive.org/release/${releaseMbid}/front-250` : undefined;
+  if (releaseMbid) urls.push(`https://coverartarchive.org/release/${releaseMbid}/front-250`);
+  const releaseGroupMbid = text(mapping?.release_group_mbid || mapping?.releaseGroupMbid);
+  if (releaseGroupMbid) urls.push(`https://coverartarchive.org/release-group/${releaseGroupMbid}/front-250`);
+  return [...new Set(urls)];
 }
 
 function mapListen(listen: any): Track {
@@ -24,7 +28,8 @@ function mapListen(listen: any): Track {
     title: text(metadata.track_name) || "Unknown track",
     artist: text(metadata.artist_name) || "Unknown artist",
     album: release,
-    imageUrl: coverArtUrl(mapping) ?? coverArtUrl(additional),
+    imageUrls: [...coverArtUrls(mapping), ...coverArtUrls(additional)],
+    imageUrl: [...coverArtUrls(mapping), ...coverArtUrls(additional)][0],
     url: mbid ? `https://musicbrainz.org/recording/${mbid}` : undefined,
     playedAt: Number.isFinite(listen.listened_at) ? listen.listened_at * 1000 : undefined,
     nowPlaying: false
@@ -37,7 +42,8 @@ function mapRecording(recording: any, index: number): Track {
     title: text(recording.track_name) || "Unknown track",
     artist: text(recording.artist_name) || "Unknown artist",
     album: text(recording.release_name),
-    imageUrl: coverArtUrl(recording),
+    imageUrls: coverArtUrls(recording),
+    imageUrl: coverArtUrls(recording)[0],
     url: recordingMbid ? `https://musicbrainz.org/recording/${recordingMbid}` : undefined,
     nowPlaying: false,
     rank: index + 1,

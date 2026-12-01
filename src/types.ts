@@ -3,6 +3,7 @@ export interface Track {
   artist: string;
   album: string;
   imageUrl?: string;
+  imageUrls?: string[];
   url?: string;
   playedAt?: number;
   nowPlaying: boolean;
