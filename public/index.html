@@ -59,6 +59,9 @@
     button:disabled { opacity: .45; cursor: not-allowed; }
     button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
     #status { min-height: 1.2em; color: #7dd3fc; font-size: .78rem; margin: .55rem 0 0; }
+    .snackbar { position: fixed; left: 50%; bottom: 1rem; transform: translate(-50%, 1rem); display: flex; align-items: center; gap: 1rem; padding: .7rem .8rem .7rem 1rem; border: 1px solid #3f3f46; border-radius: 8px; background: #18181b; color: #f4f4f5; box-shadow: 0 12px 30px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 5; }
+    .snackbar.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .snackbar button { padding: .35rem .6rem; font-size: .78rem; }
     @media (max-width: 760px) { main { padding-top: 2rem; } .builder, .settings-row { grid-template-columns: 1fr; } .preview-panel { order: -1; } .preview-stage { min-height: 220px; padding: 1rem; } }
   </style>
 </head>
@@ -189,6 +192,7 @@
       </section>
     </section>
   </main>
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite"><span>Preferences reset.</span><button id="undo" type="button">Undo</button></div>
   <script>
     const $ = id => document.getElementById(id);
     const fields = ["user", "title", "mode", "range", "limit", "theme", "profile", "stats", "radius", "width", "header", "art", "require-art", "time", "username", "picture", "background-default"];
@@ -381,8 +385,18 @@
       $("status").textContent = "URL copied to clipboard.";
     });
     $("reset").addEventListener("click", () => {
+      const previous = document.cookie.split("; ").find(value => value.startsWith(`${cookieName}=`));
+      if (previous) sessionStorage.setItem("music-widget-undo", previous);
       document.cookie = `${cookieName}=; Max-Age=0; Path=/; SameSite=Lax`;
-      location.href = location.pathname;
+      location.href = `${location.pathname}?reset=1`;
+    });
+    $("undo").addEventListener("click", () => {
+      const previous = sessionStorage.getItem("music-widget-undo");
+      if (previous) {
+        document.cookie = `${previous}; Max-Age=31536000; Path=/; SameSite=Lax`;
+        sessionStorage.removeItem("music-widget-undo");
+        location.href = location.pathname;
+      }
     });
     $("preview").addEventListener("load", () => {
       if ($("copy").disabled) return;
@@ -395,6 +409,10 @@
     hydrateFromCookie();
     hydrateFromQuery();
     update();
+    if (new URLSearchParams(location.search).get("reset") === "1" && sessionStorage.getItem("music-widget-undo")) {
+      $("snackbar").classList.add("visible");
+      setTimeout(() => $("snackbar").classList.remove("visible"), 8000);
+    }
   </script>
 </body>
 </html>
