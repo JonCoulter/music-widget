@@ -218,6 +218,7 @@
     ];
     const cookieName = "music-widget-settings";
     let selectedFormat = "markdown";
+    let previewRetries = 0;
     let updateTimer;
 
     function setColor(inputId, hexId, value) {
@@ -335,6 +336,7 @@
       const username = $("user").value.trim();
       const validUser = username.length > 0 && username.length <= 120 && !/[\u0000-\u001f\u007f]/.test(username);
       const url = buildUrl();
+      previewRetries = 0;
       $("preview").src = url;
       $("status").textContent = validUser ? "Loading preview…" : "Enter a valid ListenBrainz username to copy an embed.";
       const outputs = {
@@ -417,10 +419,17 @@
       }
     });
     $("preview").addEventListener("load", () => {
+      previewRetries = 0;
       if ($("copy").disabled) return;
       $("status").textContent = "";
     });
     $("preview").addEventListener("error", () => {
+      if (previewRetries === 0) {
+        previewRetries = 1;
+        $("status").textContent = "Retrying preview…";
+        $("preview").src = `${buildUrl()}&preview_retry=${Date.now()}`;
+        return;
+      }
       $("status").textContent = "Preview unavailable. Check the username or try again.";
     });
     applyThemeDefaults();
