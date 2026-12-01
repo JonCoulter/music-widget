@@ -57,7 +57,7 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
     const artMarkup = !options.showArtwork
       ? ""
       : art
-        ? `<image href="${art}" x="20" y="${y + 8}" width="48" height="48" preserveAspectRatio="xMidYMid slice"/>`
+        ? `<image href="${art}" x="20" y="${y + 8}" width="48" height="48" clip-path="inset(0 round 8px)" preserveAspectRatio="xMidYMid slice"/>`
         : `<rect x="20" y="${y + 8}" width="48" height="48" rx="8" fill="${options.accent}"/><text x="44" y="${y + 39}" text-anchor="middle" fill="${options.background === "none" ? options.textColor : options.background}" font-size="22">♫</text>`;
     const indicator = track.nowPlaying ? ` <tspan fill="${options.nowColor}">●</tspan>` : "";
     const metadata = [artist, stat.replace(/^ · /, "")].filter(Boolean).join(" · ");
