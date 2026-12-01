@@ -59,7 +59,14 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
   const artworkSize = 32;
   const rowHeight = 56;
   const headerHeight = options.showHeader ? 44 : 16;
-  const statsHeight = options.stats === "off" ? 0 : options.stats === "compact" ? 28 : 48;
+  const statItems = stats
+    ? [
+        { label: "Listens", value: stats.listens },
+        { label: "Artists", value: stats.artists },
+        { label: "Tracks", value: stats.tracks }
+      ].filter((item) => item.value !== undefined)
+    : [];
+  const statsHeight = options.stats === "off" || statItems.length === 0 ? 0 : options.stats === "compact" ? 28 : 48;
   const hasFooterProfile = options.profile === "footer-left" || options.profile === "footer-right";
   const footerExtra = hasFooterProfile || options.footer === "wave"
     ? 32
@@ -105,15 +112,15 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
   const wave = options.footer === "wave"
     ? `<path d="M20 ${height - 17} Q ${options.width * .25} ${height - 29} ${options.width * .5} ${height - 17} T ${options.width - 20} ${height - 17}" fill="none" stroke="${options.accent}" stroke-opacity=".55" stroke-width="2"/>`
     : "";
-  const statsMarkup = options.stats === "off" || !stats
+  const statsMarkup = options.stats === "off" || statItems.length === 0
     ? ""
     : options.stats === "compact"
-      ? `<text x="${options.width / 2}" y="${height - footerHeight + 18}" text-anchor="middle" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${formatCount(stats.listens)} listens · ${formatCount(stats.artists)} artists · ${formatCount(stats.tracks)} tracks</text>`
-      : ["Listens", "Artists", "Tracks"].map((label, index) => {
-          const value = [stats.listens, stats.artists, stats.tracks][index];
+      ? `<text x="${options.width / 2}" y="${height - footerHeight + 18}" text-anchor="middle" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${statItems.map((item) => `${formatCount(item.value)} ${item.label.toLowerCase()}`).join(" · ")}</text>`
+      : statItems.map((item, index) => {
+          const { label, value } = item;
           const x = options.stats === "block-center"
-            ? options.width * ((index + 0.5) / 3)
-            : 24 + index * Math.max(90, (options.width - 48) / 3);
+            ? options.width * ((index + 0.5) / statItems.length)
+            : 24 + index * Math.max(90, (options.width - 48) / statItems.length);
           return `<g><text x="${x}" y="${height - footerHeight + 20}" text-anchor="${options.stats === "block-center" ? "middle" : "start"}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="600">${formatCount(value)}</text><text x="${x}" y="${height - footerHeight + 37}" text-anchor="${options.stats === "block-center" ? "middle" : "start"}" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="10">${label}</text></g>`;
         }).join("");
   const autoStyles = options.theme === "auto"
