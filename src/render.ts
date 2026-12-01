@@ -53,19 +53,22 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
     const timestamp = track.nowPlaying ? "now playing" : relativeTime(track.playedAt);
     const stat = track.playCount ? ` · ${track.playCount} plays` : "";
     const rank = track.rank ? `${track.rank}. ` : "";
-    const artMarkup = art
-      ? `<image href="${art}" x="20" y="${y + 8}" width="48" height="48" preserveAspectRatio="xMidYMid slice"/>`
-      : `<rect x="20" y="${y + 8}" width="48" height="48" rx="8" fill="${options.accent}"/><text x="44" y="${y + 39}" text-anchor="middle" fill="${options.background === "transparent" ? options.textColor : options.background}" font-size="22">♫</text>`;
+    const textX = options.showArtwork ? 82 : 20;
+    const artMarkup = !options.showArtwork
+      ? ""
+      : art
+        ? `<image href="${art}" x="20" y="${y + 8}" width="48" height="48" preserveAspectRatio="xMidYMid slice"/>`
+        : `<rect x="20" y="${y + 8}" width="48" height="48" rx="8" fill="${options.accent}"/><text x="44" y="${y + 39}" text-anchor="middle" fill="${options.background === "none" ? options.textColor : options.background}" font-size="22">♫</text>`;
     const indicator = track.nowPlaying ? ` <tspan fill="${options.nowColor}">●</tspan>` : "";
     const metadata = [artist, stat.replace(/^ · /, "")].filter(Boolean).join(" · ");
     const timeMarkup = options.showTime
       ? `<g transform="translate(${options.width - 20} ${y + rowHeight / 2})"><text x="0" y="0" dominant-baseline="middle" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(timestamp)}</text></g>`
       : "";
     const titleMarkup = track.url && /^https:\/\/(?:musicbrainz\.org|listenbrainz\.org)\//.test(track.url)
-      ? `<a href="${escapeXml(track.url)}"><text x="82" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text></a>`
-      : `<text x="82" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text>`;
+      ? `<a href="${escapeXml(track.url)}"><text x="${textX}" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text></a>`
+      : `<text x="${textX}" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text>`;
     const tooltip = escapeXml([track.title, track.artist, track.album].filter(Boolean).join(" · "));
-    return `<g><title>${tooltip}</title>${artMarkup}${titleMarkup}<text x="82" y="${y + 47}" fill="${options.artistColor}" font-family="system-ui,sans-serif" font-size="12">${escapeXml(metadata)}</text>${timeMarkup}<line x1="20" y1="${y + 67}" x2="${options.width - 20}" y2="${y + 67}" stroke="${options.metaColor}" stroke-opacity=".2"/></g>`;
+    return `<g><title>${tooltip}</title>${artMarkup}${titleMarkup}<text x="${textX}" y="${y + 47}" fill="${options.artistColor}" font-family="system-ui,sans-serif" font-size="12">${escapeXml(metadata)}</text>${timeMarkup}<line x1="20" y1="${y + 67}" x2="${options.width - 20}" y2="${y + 67}" stroke="${options.metaColor}" stroke-opacity=".2"/></g>`;
   }).join("");
   const profile = (options.showUsername || options.showPicture) && (options.profile === "footer-left" || options.profile === "footer-right")
     ? `${options.showPicture ? `<circle cx="${options.profile === "footer-left" ? 28 : options.width - 28}" cy="${height - 16}" r="10" fill="${options.accent}"/><text x="${options.profile === "footer-left" ? 28 : options.width - 28}" y="${height - 16}" dominant-baseline="middle" text-anchor="middle" fill="${options.background === "none" ? options.textColor : options.background}" font-family="system-ui,sans-serif" font-size="10" font-weight="700">${escapeXml(options.user.trim().charAt(0).toUpperCase() || "♫")}</text>` : ""}${options.showUsername ? `<text x="${options.profile === "footer-left" ? (options.showPicture ? 44 : 20) : (options.showPicture ? options.width - 44 : options.width - 20)}" y="${height - 12}" text-anchor="${options.profile === "footer-left" ? "start" : "end"}" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">@${escapeXml(options.user)}</text>` : ""}`
