@@ -35,6 +35,10 @@ function formatCount(value?: number): string {
   return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(value);
 }
 
+function renderAvatar(cx: number, cy: number, color: string): string {
+  return `<circle cx="${cx}" cy="${cy}" r="10" fill="${color}" fill-opacity=".16"/><path d="M${cx - 5} ${cy + 1}a5 5 0 0 1 10 0M${cx - 6} ${cy}v4M${cx + 6} ${cy}v4" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>`;
+}
+
 export function renderCard(options: Options, tracks: Track[], provider: string, artwork: (track: Track) => string | undefined, stats?: ProfileStats): string {
   const titles: Record<Options["mode"], string> = {
     smart: "Recently Played",
@@ -88,7 +92,7 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
     return `<g><title>${tooltip}</title>${artMarkup}${titleMarkup}<text x="${textX}" y="${y + 41}" fill="${options.artistColor}" font-family="system-ui,sans-serif" font-size="12">${escapeXml(metadata)}</text>${timeMarkup}<line x1="${horizontalPadding}" y1="${y + rowHeight - 1}" x2="${options.width - horizontalPadding}" y2="${y + rowHeight - 1}" stroke="${options.metaColor}" stroke-opacity=".2"/></g>`;
   }).join("");
   const profile = (options.showUsername || options.showPicture) && (options.profile === "footer-left" || options.profile === "footer-right")
-    ? `${options.showPicture ? `<circle cx="${options.profile === "footer-left" ? 28 : options.width - 28}" cy="${height - 16}" r="10" fill="${options.accent}"/><text x="${options.profile === "footer-left" ? 28 : options.width - 28}" y="${height - 16}" dominant-baseline="middle" text-anchor="middle" fill="${options.background === "none" ? options.textColor : options.background}" font-family="system-ui,sans-serif" font-size="10" font-weight="700">${escapeXml(options.user.trim().charAt(0).toUpperCase() || "♫")}</text>` : ""}${options.showUsername ? `<text x="${options.profile === "footer-left" ? (options.showPicture ? 44 : 20) : (options.showPicture ? options.width - 44 : options.width - 20)}" y="${height - 12}" text-anchor="${options.profile === "footer-left" ? "start" : "end"}" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">@${escapeXml(options.user)}</text>` : ""}`
+    ? `${options.showPicture ? renderAvatar(options.profile === "footer-left" ? 28 : options.width - 28, height - 16, options.metaColor) : ""}${options.showUsername ? `<text x="${options.profile === "footer-left" ? (options.showPicture ? 44 : 20) : (options.showPicture ? options.width - 44 : options.width - 20)}" y="${height - 12}" text-anchor="${options.profile === "footer-left" ? "start" : "end"}" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">@${escapeXml(options.user)}</text>` : ""}`
     : "";
   const wave = options.footer === "wave"
     ? `<path d="M20 ${height - 17} Q ${options.width * .25} ${height - 29} ${options.width * .5} ${height - 17} T ${options.width - 20} ${height - 17}" fill="none" stroke="${options.accent}" stroke-opacity=".55" stroke-width="2"/>`
@@ -111,7 +115,7 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
     ? `<style>@keyframes music-eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}.music-eq{transform-box:fill-box;transform-origin:center bottom;animation:music-eq .9s ease-in-out infinite alternate}@media(prefers-reduced-motion:reduce){.music-eq{animation:none}}</style>`
     : "";
   const header = options.showHeader
-    ? `<text x="20" y="31" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="17" font-weight="800">${titleText}</text>${options.profile === "header" ? `${options.showPicture ? `<circle cx="${options.width - 22}" cy="24" r="10" fill="${options.accent}"/><text x="${options.width - 22}" y="24" dominant-baseline="middle" text-anchor="middle" fill="${options.background === "none" ? options.textColor : options.background}" font-family="system-ui,sans-serif" font-size="10" font-weight="700">${escapeXml(options.user.trim().charAt(0).toUpperCase() || "♫")}</text>` : ""}${options.showUsername ? `<text x="${options.width - (options.showPicture ? 38 : 20)}" y="28" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">@${escapeXml(options.user)}</text>` : ""}` : `<text x="${options.width - 20}" y="30" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(provider)}</text>`}`
+    ? `<text x="20" y="31" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="17" font-weight="800">${titleText}</text>${options.profile === "header" ? `${options.showPicture ? renderAvatar(options.width - 22, 24, options.metaColor) : ""}${options.showUsername ? `<text x="${options.width - (options.showPicture ? 38 : 20)}" y="28" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">@${escapeXml(options.user)}</text>` : ""}` : `<text x="${options.width - 20}" y="30" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(provider)}</text>`}`
     : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${options.width}" height="${height}" viewBox="0 0 ${options.width} ${height}" role="img" aria-label="${escapeXml(titleText)}"><title>${escapeXml(titleText)}</title>${autoStyles}${motionStyles}<rect x=".5" y=".5" width="${options.width - 1}" height="${height - 1}" rx="${options.radius}" fill="${options.background}" stroke="${options.metaColor}" stroke-opacity=".28"/>${header}${rows}${statsMarkup}${wave}${profile}</svg>`;
 }
