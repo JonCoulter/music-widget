@@ -34,6 +34,37 @@ app.get("/api/health", (context) => context.json({
   }
 }));
 
+app.get("/art", async (context) => {
+  const source = context.req.query("url");
+  if (!source) return context.text("Missing artwork URL", 400);
+  try {
+    const parsed = new URL(source);
+    if (parsed.protocol !== "https:" || !["coverartarchive.org", "ia800000.us.archive.org"].includes(parsed.hostname)) {
+      return context.text("Artwork host is not allowed", 403);
+    }
+    const response = await fetch(parsed, {
+      redirect: "follow",
+      signal: AbortSignal.timeout(5000)
+    });
+    const finalUrl = response.url ? new URL(response.url) : parsed;
+    if (finalUrl.protocol !== "https:" || !["coverartarchive.org", "ia800000.us.archive.org"].includes(finalUrl.hostname)) {
+      return context.text("Artwork redirect is not allowed", 403);
+    }
+    const type = response.headers.get("content-type") ?? "";
+    if (!response.ok || !type.startsWith("image/")) return context.text("Artwork unavailable", 404);
+    return new Response(response.body, {
+      status: 200,
+      headers: {
+        "Content-Type": type,
+        "Cache-Control": "public, max-age=86400, immutable",
+        "X-Content-Type-Options": "nosniff"
+      }
+    });
+  } catch {
+    return context.text("Artwork unavailable", 502);
+  }
+});
+
 app.get("/svg", async (context) => {
   const startedAt = Date.now();
   const options = parseOptions(new URL(context.req.url));
@@ -117,7 +148,12 @@ app.get("/svg", async (context) => {
             break;
           }
         }
-        artwork.set(track.imageUrl, resolved ?? candidates[0]);
+        if (!resolved) {
+          const proxy = new URL("/art", context.req.url);
+          proxy.searchParams.set("url", candidates[0]);
+          resolved = proxy.toString();
+        }
+        artwork.set(track.imageUrl, resolved);
         if (!verifiedArtwork.has(track.imageUrl) && artwork.get(track.imageUrl)) {
           verifiedArtwork.add(track.imageUrl);
         }
