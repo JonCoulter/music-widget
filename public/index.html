@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music widget</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #09090b; color: #fafafa; }
+    main { max-width: 720px; margin: 4rem auto; padding: 0 1.25rem; }
+    input, select { background: #18181b; color: inherit; border: 1px solid #3f3f46; border-radius: 8px; padding: .7rem; }
+    label { display: grid; gap: .4rem; margin: 1rem 0; }
+    code { display: block; overflow-wrap: anywhere; background: #18181b; padding: 1rem; border-radius: 8px; }
+    a { color: #c4b5fd; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Music widget</h1>
+    <p>Generate a GitHub README image URL for Last.fm or ListenBrainz.</p>
+    <label>Username <input id="user" value="joncoulter" autocomplete="off"></label>
+    <label>Primary provider <select id="source"><option value="listenbrainz">ListenBrainz</option><option value="lastfm">Last.fm</option></select></label>
+    <label>Tracks <input id="limit" type="number" min="1" max="10" value="5"></label>
+    <p>Markdown</p>
+    <code id="output"></code>
+    <p><a id="preview" target="_blank" rel="noreferrer">Open preview</a></p>
+  </main>
+  <script>
+    const fields = ["user", "source", "limit"];
+    function update() {
+      const params = new URLSearchParams(fields.map(id => [id, document.getElementById(id).value]));
+      const url = `${location.origin}/svg?${params}`;
+      document.getElementById("output").textContent = `![Recently played](${url})`;
+      document.getElementById("preview").href = url;
+    }
+    fields.forEach(id => document.getElementById(id).addEventListener("input", update));
+    update();
+  </script>
+</body>
+</html>

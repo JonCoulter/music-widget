@@ -1,0 +1,54 @@
+import { Hono } from "hono";
+import { inlineArtwork } from "./artwork";
+import { parseOptions } from "./options";
+import { getRecent } from "./providers";
+import { renderCard, renderError } from "./render";
+import type { Env } from "./types";
+
+const app = new Hono<{ Bindings: Env }>();
+const cache = new Map<string, { expires: number; value: string }>();
+
+function cacheSeconds(env: Env): number {
+  const parsed = Number.parseInt(env.UPSTREAM_CACHE_SECONDS ?? "60", 10);
+  return Number.isFinite(parsed) ? Math.min(600, Math.max(10, parsed)) : 60;
+}
+
+app.get("/api/health", (context) => context.json({
+  ok: true,
+  providers: {
+    listenbrainz: true,
+    lastfm: Boolean(context.env.LASTFM_API_KEY)
+  }
+}));
+
+app.get("/svg", async (context) => {
+  const options = parseOptions(new URL(context.req.url));
+  if (!options.user) return context.body(renderError("Add ?user=your-username", options.width), 400, { "Content-Type": "image/svg+xml" });
+
+  const key = new URL(context.req.url).pathname + new URL(context.req.url).search;
+  const cached = cache.get(key);
+  if (cached && cached.expires > Date.now()) {
+    return context.body(cached.value, 200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
+  }
+
+  try {
+    const result = await getRecent(options.user, options.source, options.limit, {
+      fetch: (input, init) => fetch(input, init),
+      env: context.env
+    });
+    const artwork = new Map<string, string | undefined>();
+    await Promise.all(result.tracks.map(async (track) => {
+      if (track.imageUrl) artwork.set(track.imageUrl, await inlineArtwork(track.imageUrl, fetch));
+    }));
+    const svg = renderCard(options, result.tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined);
+    cache.set(key, { value: svg, expires: Date.now() + cacheSeconds(context.env) * 1000 });
+    return context.body(svg, 200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
+  } catch (error) {
+    const svg = renderError(error instanceof Error ? error.message : "Music service unavailable", options.width);
+    return context.body(svg, 200, { "Content-Type": "image/svg+xml", "Cache-Control": "no-store" });
+  }
+});
+
+app.get("/", async (context) => context.env.ASSETS?.fetch(context.req.raw) ?? context.text("Music widget. Use /svg?user=your-username"));
+
+export default app;
