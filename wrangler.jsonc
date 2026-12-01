@@ -16,7 +16,7 @@
     }
   ],
   "vars": {
-    "UPSTREAM_CACHE_SECONDS": "60",
+    "UPSTREAM_CACHE_SECONDS": "30",
     "ART_CACHE_SECONDS": "86400"
   }
 }

@@ -41,15 +41,11 @@ async function resolveArtwork(url: string, requestUrl: string, fetcher: typeof f
 }
 
 function cacheSeconds(env: Env): number {
-  const parsed = Number.parseInt(env.UPSTREAM_CACHE_SECONDS ?? "60", 10);
+  const parsed = Number.parseInt(env.UPSTREAM_CACHE_SECONDS ?? "30", 10);
   return Number.isFinite(parsed) ? Math.min(600, Math.max(10, parsed)) : 60;
 }
 
-function contentCacheSeconds(env: Env, mode: string): number {
-  return mode === "now" ? Math.min(30, cacheSeconds(env)) : cacheSeconds(env);
-}
-
-async function svgResponse(context: any, svg: string, cacheControl = "public, max-age=60, stale-while-revalidate=300", requestId?: string): Promise<Response> {
+async function svgResponse(context: any, svg: string, cacheControl = "public, max-age=30, stale-while-revalidate=300", requestId?: string): Promise<Response> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(svg));
   const etag = `"${Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("")}"`;
   const headers = {
@@ -116,7 +112,6 @@ app.get("/svg", async (context) => {
   if (!options.user) return svgResponse(context, renderError("Add ?user=your-username", options.width, options), "no-store", requestId);
 
   const key = new URL(context.req.url).pathname + new URL(context.req.url).search;
-  const renderTtl = contentCacheSeconds(context.env, options.mode);
   const cached = cache.get(key);
   if (cached && cached.expires > Date.now() && (options.stats === "off" || cached.statsReady)) {
     recordUsage(context.env, {
@@ -130,13 +125,12 @@ app.get("/svg", async (context) => {
       latencyMs: Date.now() - startedAt,
       trackCount: cached.trackCount
     });
-    return svgResponse(context, cached.value, `public, max-age=${renderTtl}, stale-while-revalidate=300`, requestId);
+    return svgResponse(context, cached.value, "public, max-age=30, stale-while-revalidate=300", requestId);
   }
 
   try {
     phase = "content";
     const contentLimit = options.requireArtwork ? Math.min(20, options.limit * 2) : options.limit;
-    const contentTtl = contentCacheSeconds(context.env, options.mode);
     const contentKey = `v3|${options.user.toLowerCase()}|${options.mode}|${options.range}|${contentLimit}`;
     const contentCached = contentCache.get(contentKey);
     let result = contentCached && contentCached.expires > Date.now() ? contentCached.result : undefined;
@@ -154,7 +148,7 @@ app.get("/svg", async (context) => {
           result = await edgeContent.json<WidgetContent>();
           boundedSet(contentCache, contentKey, {
             result,
-            expires: Date.now() + contentTtl * 1000
+            expires: Date.now() + cacheSeconds(context.env) * 1000
           });
         }
       } catch {
@@ -168,13 +162,13 @@ app.get("/svg", async (context) => {
       }, "off");
       boundedSet(contentCache, contentKey, {
         result,
-        expires: Date.now() + contentTtl * 1000
+        expires: Date.now() + cacheSeconds(context.env) * 1000
       });
       if (edgeCache) {
         context.executionCtx.waitUntil(edgeCache.put(edgeContentKey, new Response(JSON.stringify(result), {
           headers: {
             "Content-Type": "application/json",
-            "Cache-Control": `public, max-age=${contentTtl}`
+            "Cache-Control": `public, max-age=${cacheSeconds(context.env)}`
           }
         })));
       }
@@ -272,7 +266,7 @@ app.get("/svg", async (context) => {
     if (statsReady) {
       boundedSet(cache, key, {
         value: svg,
-        expires: Date.now() + renderTtl * 1000,
+        expires: Date.now() + cacheSeconds(context.env) * 1000,
       trackCount: tracks.length,
       statsReady
       });
@@ -291,7 +285,7 @@ app.get("/svg", async (context) => {
     return svgResponse(
       context,
       svg,
-      statsReady ? `public, max-age=${renderTtl}, stale-while-revalidate=300` : "no-store",
+      statsReady ? "public, max-age=30, stale-while-revalidate=300" : "no-store",
       requestId
     );
   } catch (error) {
