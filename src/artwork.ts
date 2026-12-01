@@ -42,7 +42,9 @@ export async function artworkAvailable(url: string | undefined, fetcher: typeof 
     if (parsed.protocol !== "https:" || !allowedHosts.has(parsed.hostname)) return false;
     const response = await fetchArtwork(parsed.toString(), fetcher);
     if (!response) return false;
-    return response.ok && (response.headers.get("content-type") ?? "").startsWith("image/");
+    const available = response.ok && (response.headers.get("content-type") ?? "").startsWith("image/");
+    await response.body?.cancel();
+    return available;
   } catch {
     return false;
   }

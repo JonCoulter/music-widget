@@ -23,10 +23,10 @@ function boundedSet<T>(map: Map<string, T>, key: string, value: T, maxEntries = 
   map.set(key, value);
 }
 
-async function resolveArtwork(url: string, requestUrl: string, fetcher: typeof fetch): Promise<string | undefined> {
+async function resolveArtwork(url: string, requestUrl: string, fetcher: typeof fetch, preferProxy = false): Promise<string | undefined> {
   const cached = artworkCache.get(url);
   if (cached && cached.expires > Date.now()) return cached.value;
-  let value = await inlineArtwork(url, fetcher);
+  let value = preferProxy ? undefined : await inlineArtwork(url, fetcher);
   if (!value && await artworkAvailable(url, fetcher)) {
     const proxy = new URL("/art", requestUrl);
     proxy.searchParams.set("v", "2");
@@ -122,7 +122,7 @@ app.get("/svg", async (context) => {
   }
 
   try {
-    const contentLimit = options.requireArtwork ? Math.min(30, options.limit * 6) : options.limit;
+    const contentLimit = options.requireArtwork ? Math.min(24, options.limit * 5) : options.limit;
     const contentKey = `v3|${options.user.toLowerCase()}|${options.mode}|${options.range}|${contentLimit}|${options.stats}`;
     const contentCached = contentCache.get(contentKey);
     let result = contentCached && contentCached.expires > Date.now() ? contentCached.result : undefined;
@@ -172,7 +172,7 @@ app.get("/svg", async (context) => {
       if (track.imageUrl && candidates.length) {
         let resolved: string | undefined;
         for (const candidate of candidates) {
-          resolved = await resolveArtwork(candidate, context.req.url, (input, init) => fetch(input, init));
+          resolved = await resolveArtwork(candidate, context.req.url, (input, init) => fetch(input, init), options.requireArtwork);
           if (resolved) break;
         }
         artwork.set(track.imageUrl, resolved);
