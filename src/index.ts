@@ -132,7 +132,7 @@ app.get("/svg", async (context) => {
       await Promise.all(result.tracks.map(resolveArtwork));
     }
     const tracks = options.requireArtwork
-      ? result.tracks.filter((track) => track.imageUrl && verifiedArtwork.has(track.imageUrl)).slice(0, options.limit)
+      ? result.tracks.filter((track) => track.imageUrl).slice(0, options.limit)
       : result.tracks.slice(0, options.limit);
     if (!tracks.length) throw new Error("No tracks with available album art found");
     const svg = renderCard(options, tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, result.stats);
