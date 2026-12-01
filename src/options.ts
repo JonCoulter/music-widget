@@ -49,6 +49,23 @@ function hexParam(value: string | null, fallback: string): string {
   return `#${normalized}`;
 }
 
+function luminance(color: string): number | undefined {
+  const hex = color.replace("#", "").slice(0, 6);
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return undefined;
+  const channels = [0, 2, 4].map((index) => Number.parseInt(hex.slice(index, index + 2), 16) / 255)
+    .map((channel) => channel <= .03928 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+  return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+}
+
+function contrastRatio(first: string, second: string): number | undefined {
+  const firstLuminance = luminance(first);
+  const secondLuminance = luminance(second);
+  if (firstLuminance === undefined || secondLuminance === undefined) return undefined;
+  const lighter = Math.max(firstLuminance, secondLuminance);
+  const darker = Math.min(firstLuminance, secondLuminance);
+  return (lighter + .05) / (darker + .05);
+}
+
 export function parseOptions(url: URL): Options {
   const customTitle = stringParam(url.searchParams.get("title"));
   const mode = modes.includes(url.searchParams.get("mode") as Options["mode"])
@@ -89,6 +106,16 @@ export function parseOptions(url: URL): Options {
   const stats = statsValues.includes(url.searchParams.get("stats") as Options["stats"])
     ? (url.searchParams.get("stats") as Options["stats"])
     : "off";
+  const background = hexParam(url.searchParams.get("bg_color"), palette.background);
+  let textColor = hexParam(url.searchParams.get("text_color"), palette.text);
+  let artistColor = hexParam(url.searchParams.get("artist_color"), palette.artist);
+  let metaColor = hexParam(url.searchParams.get("meta_color"), palette.meta);
+  if (background !== "none" && !background.startsWith("var(") && (contrastRatio(background, textColor) ?? 0) < 4.5) {
+    const backgroundLuminance = luminance(background) ?? 0;
+    textColor = backgroundLuminance > .5 ? "#1f2328" : "#e9eef5";
+    artistColor = backgroundLuminance > .5 ? "#59636e" : "#9fadbd";
+    metaColor = backgroundLuminance > .5 ? "#818b98" : "#7d8b9c";
+  }
 
   return {
     user: stringParam(url.searchParams.get("user")) ?? "",
@@ -98,10 +125,10 @@ export function parseOptions(url: URL): Options {
     limit,
     width,
     theme,
-    background: hexParam(url.searchParams.get("bg_color"), palette.background),
-    textColor: hexParam(url.searchParams.get("text_color"), palette.text),
-    artistColor: hexParam(url.searchParams.get("artist_color"), palette.artist),
-    metaColor: hexParam(url.searchParams.get("meta_color"), palette.meta),
+    background,
+    textColor,
+    artistColor,
+    metaColor,
     accent: hexParam(url.searchParams.get("accent_color") ?? url.searchParams.get("accent"), palette.accent),
     nowColor: hexParam(url.searchParams.get("now_color"), palette.accent),
     radius,
