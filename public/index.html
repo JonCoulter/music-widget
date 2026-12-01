@@ -282,7 +282,6 @@
     function buildUrl(themeOverride) {
       const params = new URLSearchParams();
       params.set("user", $("user").value.trim());
-      params.set("v", "2");
       if ($("title").value.trim()) params.set("title", $("title").value.trim());
       params.set("mode", $("mode").value);
       params.set("range", $("range").value);
