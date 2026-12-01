@@ -129,8 +129,17 @@ export async function getContent(
   }
   if (mode === "recent" || mode === "history") {
     const count = mode === "recent" ? 1 : Math.min(100, limit);
-    const data = await request(`/user/${encodedUser}/listens?count=${count}`, context);
-    const tracks = (data?.payload?.listens ?? []).map(mapListen);
+    const [playing, data] = mode === "history"
+      ? await Promise.all([
+          request(`/user/${encodedUser}/playing-now`, context),
+          request(`/user/${encodedUser}/listens?count=${count}`, context)
+        ])
+      : [undefined, await request(`/user/${encodedUser}/listens?count=${count}`, context)];
+    const playingListen = playing?.payload?.listens?.find((item: any) => item.playing_now);
+    const tracks = [
+      ...(playingListen ? [{ ...mapListen(playingListen), nowPlaying: true }] : []),
+      ...(data?.payload?.listens ?? []).map(mapListen)
+    ];
     const deduplicated = tracks.filter((track: Track, index: number) => index === 0
       || track.title !== tracks[index - 1].title
       || track.artist !== tracks[index - 1].artist).slice(0, limit);

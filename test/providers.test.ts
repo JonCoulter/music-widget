@@ -82,4 +82,23 @@ describe("ListenBrainz provider", () => {
     });
     expect(result.tracks[0].nowPlaying).toBe(true);
   });
+
+  it("includes an explicit playing-now track in history", async () => {
+    const fetcher = async (input: RequestInfo | URL) => {
+      if (String(input).includes("playing-now")) {
+        return response({
+          payload: {
+            listens: [{ playing_now: true, track_metadata: { track_name: "Live", artist_name: "Artist" } }]
+          }
+        });
+      }
+      return response({ payload: { listens: [] } });
+    };
+    const result = await getWidgetContent("joncoulter", "history", "all", 5, {
+      fetch: fetcher as typeof fetch,
+      env: {}
+    });
+    expect(result.tracks[0].title).toBe("Live");
+    expect(result.tracks[0].nowPlaying).toBe(true);
+  });
 });
