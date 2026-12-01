@@ -178,23 +178,49 @@ app.get("/svg", async (context) => {
     let widgetStats = result.stats;
     if (options.stats !== "off") {
       const statsKey = options.user.toLowerCase();
-      const cachedStats = statsCache.get(statsKey);
-      if (cachedStats) {
-        widgetStats = cachedStats.stats;
+      let cachedStats = statsCache.get(statsKey);
+      let edgeStatsCache: Cache | undefined;
+      const edgeStatsKey = new Request(`${new URL(context.req.url).origin}/__profile-stats/${encodeURIComponent(statsKey)}`);
+      if (!cachedStats) {
+        try {
+          edgeStatsCache = await caches.open("music-widget-stats");
+          const edgeStatsResponse = await edgeStatsCache.match(edgeStatsKey);
+          if (edgeStatsResponse) {
+            const edgeStats = await edgeStatsResponse.json<Awaited<ReturnType<typeof getProfileStats>>>();
+            boundedSet(statsCache, statsKey, {
+              stats: edgeStats,
+              expires: Date.now() + PROFILE_STATS_CACHE_SECONDS * 1000
+            });
+            cachedStats = statsCache.get(statsKey);
+          }
+        } catch {
+          // Fall back to background stats refresh.
+        }
       }
+      if (cachedStats) widgetStats = cachedStats.stats;
       if (!cachedStats || cachedStats.expires <= Date.now()) {
         if (!cachedStats) widgetStats = { loaded: false };
+        const previousStats = cachedStats?.stats;
         context.executionCtx.waitUntil(getProfileStats(options.user, {
           fetch: (input, init) => fetch(input, init),
           env: context.env
         }).then((stats) => {
           const hasData = stats.listens !== undefined || stats.artists !== undefined || stats.tracks !== undefined;
-          const previousHasData = cachedStats?.stats.listens !== undefined
-            || cachedStats?.stats.artists !== undefined
-            || cachedStats?.stats.tracks !== undefined;
+          const previousHasData = previousStats?.listens !== undefined
+            || previousStats?.artists !== undefined
+            || previousStats?.tracks !== undefined;
           if (hasData || !previousHasData) {
             boundedSet(statsCache, statsKey, { stats, expires: Date.now() + PROFILE_STATS_CACHE_SECONDS * 1000 });
+            if (edgeStatsCache) {
+              return edgeStatsCache.put(edgeStatsKey, new Response(JSON.stringify(stats), {
+                headers: {
+                  "Content-Type": "application/json",
+                  "Cache-Control": `public, max-age=${PROFILE_STATS_CACHE_SECONDS}`
+                }
+              }));
+            }
           }
+          return undefined;
         }).catch(() => undefined));
       }
     }
