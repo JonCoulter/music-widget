@@ -20,3 +20,15 @@ export async function inlineArtwork(url: string | undefined, fetcher: typeof fet
     return undefined;
   }
 }
+
+export async function artworkAvailable(url: string | undefined, fetcher: typeof fetch): Promise<boolean> {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || !allowedHosts.has(parsed.hostname)) return false;
+    const response = await fetcher(parsed, { signal: AbortSignal.timeout(2200) });
+    return response.ok && (response.headers.get("content-type") ?? "").startsWith("image/");
+  } catch {
+    return false;
+  }
+}

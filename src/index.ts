@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { inlineArtwork } from "./artwork";
+import { artworkAvailable, inlineArtwork } from "./artwork";
 import { parseOptions } from "./options";
 import { getWidgetContent } from "./providers";
 import { renderCard, renderError } from "./render";
@@ -100,6 +100,11 @@ app.get("/svg", async (context) => {
         for (const candidate of candidates) {
           resolved = await inlineArtwork(candidate, (input, init) => fetch(input, init));
           if (resolved) {
+            verifiedArtwork.add(track.imageUrl);
+            break;
+          }
+          if (await artworkAvailable(candidate, (input, init) => fetch(input, init))) {
+            resolved = candidate;
             verifiedArtwork.add(track.imageUrl);
             break;
           }
