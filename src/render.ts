@@ -31,13 +31,13 @@ function formatCount(value?: number): string {
 
 export function renderCard(options: Options, tracks: Track[], provider: string, artwork: (track: Track) => string | undefined, stats?: ProfileStats): string {
   const titles: Record<Options["mode"], string> = {
-    smart: "Your music",
+    smart: "Recently Played",
     obsession: "Most played this week",
     top: "Top track",
     recent: "Recently played",
     now: "Now playing",
     list: "Top tracks",
-    history: "Listening history"
+    history: "Recently Played"
   };
   const titleText = titles[options.mode];
   const horizontalPadding = 16;
@@ -66,15 +66,17 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
       ? ""
       : art
         ? `<image href="${art}" x="${horizontalPadding}" y="${artworkY}" width="${artworkSize}" height="${artworkSize}" clip-path="inset(0 round 6px)" preserveAspectRatio="xMidYMid slice"/>`
-        : `<rect x="${horizontalPadding}" y="${artworkY}" width="${artworkSize}" height="${artworkSize}" rx="6" fill="${options.accent}"/><text x="${horizontalPadding + artworkSize / 2}" y="${artworkY + 22}" text-anchor="middle" fill="${options.background === "none" ? options.textColor : options.background}" font-size="18">♫</text>`;
-    const indicator = track.nowPlaying ? ` <tspan fill="${options.nowColor}">●</tspan>` : "";
+        : `<g><rect x="${horizontalPadding}" y="${artworkY}" width="${artworkSize}" height="${artworkSize}" rx="6" fill="${options.accent}" fill-opacity=".16"/><circle cx="${horizontalPadding + artworkSize / 2}" cy="${artworkY + artworkSize / 2}" r="9" fill="none" stroke="${options.accent}" stroke-width="3" stroke-opacity=".55"/><circle cx="${horizontalPadding + artworkSize / 2}" cy="${artworkY + artworkSize / 2}" r="3" fill="${options.accent}"/></g>`;
+    const indicator = track.nowPlaying
+      ? `<g transform="translate(${textX} ${y + 34})" fill="${options.nowColor}"><rect class="music-eq" x="0" y="-4" width="2" height="8"/><rect class="music-eq" x="4" y="-7" width="2" height="14" style="animation-delay:.2s"/><rect class="music-eq" x="8" y="-5" width="2" height="10" style="animation-delay:.1s"/></g>`
+      : "";
     const metadata = [artist, stat.replace(/^ · /, "")].filter(Boolean).join(" · ");
     const timeMarkup = options.showTime
       ? `<g transform="translate(${options.width - horizontalPadding} ${y + rowHeight / 2})"><text x="0" y="0" dominant-baseline="middle" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(timestamp)}</text></g>`
       : "";
     const titleMarkup = track.url && /^https:\/\/(?:musicbrainz\.org|listenbrainz\.org)\//.test(track.url)
-      ? `<a href="${escapeXml(track.url)}"><text x="${textX}" y="${y + 23}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${escapeXml(rank + title)}${indicator}</text></a>`
-      : `<text x="${textX}" y="${y + 23}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${escapeXml(rank + title)}${indicator}</text>`;
+      ? `<a href="${escapeXml(track.url)}"><text x="${textX}" y="${y + 23}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${escapeXml(rank + title)}</text></a>${indicator}`
+      : `<text x="${textX}" y="${y + 23}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${escapeXml(rank + title)}</text>${indicator}`;
     const tooltip = escapeXml([track.title, track.artist, track.album].filter(Boolean).join(" · "));
     return `<g><title>${tooltip}</title>${artMarkup}${titleMarkup}<text x="${textX}" y="${y + 41}" fill="${options.artistColor}" font-family="system-ui,sans-serif" font-size="12">${escapeXml(metadata)}</text>${timeMarkup}<line x1="${horizontalPadding}" y1="${y + rowHeight - 1}" x2="${options.width - horizontalPadding}" y2="${y + rowHeight - 1}" stroke="${options.metaColor}" stroke-opacity=".2"/></g>`;
   }).join("");
@@ -98,8 +100,11 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
   const autoStyles = options.theme === "auto"
     ? `<style>:root{--widget-bg:#151b23;--widget-text:#e9eef5;--widget-artist:#9fadbd;--widget-meta:#7d8b9c;--widget-accent:#d51007}@media(prefers-color-scheme:light){:root{--widget-bg:#ffffff;--widget-text:#1f2328;--widget-artist:#59636e;--widget-meta:#818b98;--widget-accent:#d51007}}</style>`
     : "";
+  const motionStyles = tracks.some((track) => track.nowPlaying)
+    ? `<style>@keyframes music-eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}.music-eq{transform-box:fill-box;transform-origin:center bottom;animation:music-eq .9s ease-in-out infinite alternate}@media(prefers-reduced-motion:reduce){.music-eq{animation:none}}</style>`
+    : "";
   const header = options.showHeader
     ? `<text x="20" y="31" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="17" font-weight="800">${titleText}</text>${options.profile === "header" ? `${options.showPicture ? `<circle cx="${options.width - 22}" cy="24" r="10" fill="${options.accent}"/><text x="${options.width - 22}" y="24" dominant-baseline="middle" text-anchor="middle" fill="${options.background === "none" ? options.textColor : options.background}" font-family="system-ui,sans-serif" font-size="10" font-weight="700">${escapeXml(options.user.trim().charAt(0).toUpperCase() || "♫")}</text>` : ""}${options.showUsername ? `<text x="${options.width - (options.showPicture ? 38 : 20)}" y="28" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">@${escapeXml(options.user)}</text>` : ""}` : `<text x="${options.width - 20}" y="30" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(provider)}</text>`}`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${options.width}" height="${height}" viewBox="0 0 ${options.width} ${height}" role="img" aria-label="${escapeXml(titleText)}"><title>${escapeXml(titleText)}</title>${autoStyles}<rect width="100%" height="100%" rx="${options.radius}" fill="${options.background}"/>${header}${rows}${statsMarkup}${wave}${profile}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${options.width}" height="${height}" viewBox="0 0 ${options.width} ${height}" role="img" aria-label="${escapeXml(titleText)}"><title>${escapeXml(titleText)}</title>${autoStyles}${motionStyles}<rect width="100%" height="100%" rx="${options.radius}" fill="${options.background}"/>${header}${rows}${statsMarkup}${wave}${profile}</svg>`;
 }
