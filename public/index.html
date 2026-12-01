@@ -88,10 +88,6 @@
         <label><span class="range-row"><span>Tracks</span><output id="limit-value">5</output></span>
           <input id="limit" type="range" min="1" max="10" value="5">
         </label>
-        <div class="checks">
-          <label class="check"><input id="header" type="checkbox" checked> Show header</label>
-          <label class="check"><input id="art" type="checkbox" checked> Show artwork</label>
-        </div>
         <div class="section-title">Appearance</div>
         <label>Theme
           <select id="theme">
@@ -138,9 +134,16 @@
             <option value="compact">Compact</option>
           </select>
         </label>
+        <div class="section-title">Profile shows</div>
         <div class="checks">
+          <label class="check"><input id="username" type="checkbox" checked> Username</label>
+          <label class="check"><input id="picture" type="checkbox" checked> Picture</label>
+        </div>
+        <div class="section-title">Card elements</div>
+        <div class="checks">
+          <label class="check"><input id="header" type="checkbox" checked> Title row</label>
+          <label class="check"><input id="art" type="checkbox" checked> Album art</label>
           <label class="check"><input id="time" type="checkbox" checked> Show timestamps</label>
-          <label class="check"><input id="username" type="checkbox" checked> Show username</label>
         </div>
         <label><span class="range-row"><span>Corner radius</span><output id="radius-value">14px</output></span>
           <input id="radius" type="range" min="0" max="40" value="14">
@@ -169,7 +172,7 @@
   </main>
   <script>
     const $ = id => document.getElementById(id);
-    const fields = ["user", "mode", "range", "limit", "theme", "profile", "footer", "stats", "radius", "width", "header", "art", "time", "username", "background-default"];
+    const fields = ["user", "mode", "range", "limit", "theme", "profile", "footer", "stats", "radius", "width", "header", "art", "time", "username", "picture", "background-default"];
     const themeColors = {
       auto: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "d51007"],
       dark: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "d51007"],
@@ -228,6 +231,7 @@
       if (!$("art").checked) params.set("art", "0");
       if (!$("time").checked) params.set("time", "0");
       if (!$("username").checked) params.set("username", "0");
+      if (!$("picture").checked) params.set("picture", "0");
       return `${location.origin}/svg?${params}`;
     }
 

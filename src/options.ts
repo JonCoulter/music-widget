@@ -16,6 +16,7 @@ export interface Options {
   showArtwork: boolean;
   showTime: boolean;
   showUsername: boolean;
+  showPicture: boolean;
   profile: "header" | "footer-left" | "footer-right" | "off";
   footer: "off" | "wave";
   stats: "off" | "block" | "block-center" | "compact";
@@ -97,6 +98,7 @@ export function parseOptions(url: URL): Options {
     showArtwork: boolParam(url.searchParams.get("art"), true),
     showTime: boolParam(url.searchParams.get("time"), true),
     showUsername: boolParam(url.searchParams.get("username"), true),
+    showPicture: boolParam(url.searchParams.get("picture"), true),
     profile,
     footer,
     stats
