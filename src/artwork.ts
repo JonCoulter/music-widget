@@ -4,16 +4,12 @@ const allowedHosts = new Set([
 ]);
 
 async function fetchArtwork(url: string, fetcher: typeof fetch): Promise<Response | undefined> {
-  let current = new URL(url);
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    if (current.protocol !== "https:" || !allowedHosts.has(current.hostname)) return undefined;
-    const response = await fetcher(current, { redirect: "manual", signal: AbortSignal.timeout(2200) });
-    if (response.status < 300 || response.status >= 400) return response;
-    const location = response.headers.get("location");
-    if (!location) return undefined;
-    current = new URL(location, current);
-  }
-  return undefined;
+  const current = new URL(url);
+  if (current.protocol !== "https:" || !allowedHosts.has(current.hostname)) return undefined;
+  const response = await fetcher(current, { redirect: "follow", signal: AbortSignal.timeout(2200) });
+  const finalUrl = response.url ? new URL(response.url) : current;
+  if (finalUrl.protocol !== "https:" || !allowedHosts.has(finalUrl.hostname)) return undefined;
+  return response;
 }
 
 export async function inlineArtwork(url: string | undefined, fetcher: typeof fetch): Promise<string | undefined> {
