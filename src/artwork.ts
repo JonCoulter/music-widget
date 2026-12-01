@@ -1,8 +1,6 @@
 const allowedHosts = new Set([
   "coverartarchive.org",
-  "ia800000.us.archive.org",
-  "lastfm.freetls.fastly.net",
-  "lastfm-img2.akamaized.net"
+  "ia800000.us.archive.org"
 ]);
 
 export async function inlineArtwork(url: string | undefined, fetcher: typeof fetch): Promise<string | undefined> {

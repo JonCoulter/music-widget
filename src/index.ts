@@ -16,8 +16,7 @@ function cacheSeconds(env: Env): number {
 app.get("/api/health", (context) => context.json({
   ok: true,
   providers: {
-    listenbrainz: true,
-    lastfm: Boolean(context.env.LASTFM_API_KEY)
+    listenbrainz: true
   }
 }));
 
@@ -32,7 +31,7 @@ app.get("/svg", async (context) => {
   }
 
   try {
-    const result = await getRecent(options.user, options.source, options.limit, {
+    const result = await getRecent(options.user, options.limit, {
       fetch: (input, init) => fetch(input, init),
       env: context.env
     });

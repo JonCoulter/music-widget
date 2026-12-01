@@ -16,16 +16,15 @@
 <body>
   <main>
     <h1>Music widget</h1>
-    <p>Generate a GitHub README image URL for Last.fm or ListenBrainz.</p>
+    <p>Generate a GitHub README image URL for ListenBrainz.</p>
     <label>Username <input id="user" value="joncoulter" autocomplete="off"></label>
-    <label>Primary provider <select id="source"><option value="listenbrainz">ListenBrainz</option><option value="lastfm">Last.fm</option></select></label>
     <label>Tracks <input id="limit" type="number" min="1" max="10" value="5"></label>
     <p>Markdown</p>
     <code id="output"></code>
     <p><a id="preview" target="_blank" rel="noreferrer">Open preview</a></p>
   </main>
   <script>
-    const fields = ["user", "source", "limit"];
+    const fields = ["user", "limit"];
     function update() {
       const params = new URLSearchParams(fields.map(id => [id, document.getElementById(id).value]));
       const url = `${location.origin}/svg?${params}`;

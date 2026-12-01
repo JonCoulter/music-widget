@@ -1,8 +1,5 @@
-import type { ProviderName } from "./types";
-
 export interface Options {
   user: string;
-  source: ProviderName;
   limit: number;
   width: number;
   theme: "dark" | "light" | "midnight";
@@ -12,7 +9,6 @@ export interface Options {
   showArtwork: boolean;
 }
 
-const providerNames: ProviderName[] = ["lastfm", "listenbrainz"];
 const themes = ["dark", "light", "midnight"] as const;
 
 function stringParam(value: string | null): string | undefined {
@@ -29,9 +25,6 @@ function hexParam(value: string | null, fallback: string): string {
 }
 
 export function parseOptions(url: URL): Options {
-  const source = providerNames.includes(url.searchParams.get("source") as ProviderName)
-    ? (url.searchParams.get("source") as ProviderName)
-    : "listenbrainz";
   const theme = themes.includes(url.searchParams.get("theme") as Options["theme"])
     ? (url.searchParams.get("theme") as Options["theme"])
     : "dark";
@@ -40,7 +33,6 @@ export function parseOptions(url: URL): Options {
 
   return {
     user: stringParam(url.searchParams.get("user")) ?? "",
-    source,
     limit,
     width,
     theme,

@@ -1,5 +1,3 @@
-export type ProviderName = "lastfm" | "listenbrainz";
-
 export interface Track {
   title: string;
   artist: string;
@@ -17,14 +15,13 @@ export interface ProviderContext {
 }
 
 export interface Provider {
-  name: ProviderName;
+  name: "listenbrainz";
   available(env: Env): boolean;
   recent(user: string, limit: number, context: ProviderContext): Promise<Track[]>;
 }
 
 export interface Env {
   ASSETS?: Fetcher;
-  LASTFM_API_KEY?: string;
   LISTENBRAINZ_API_KEY?: string;
   UPSTREAM_CACHE_SECONDS?: string;
   ART_CACHE_SECONDS?: string;
