@@ -12,10 +12,10 @@
     header { margin-bottom: 2rem; }
     h1 { margin: 0 0 .55rem; letter-spacing: -.04em; font-size: clamp(2rem, 5vw, 3.2rem); }
     header p { color: #a1a1aa; margin: 0; }
-    .builder { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 1rem; align-items: start; }
+    .builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
     .panel, .preview-panel { border: 1px solid #27272a; border-radius: 16px; background: rgba(24, 24, 27, .82); box-shadow: 0 18px 60px rgba(0,0,0,.22); }
     .panel { padding: 1.15rem; }
-    .preview-panel { min-width: 0; padding: clamp(1rem, 4vw, 3rem); }
+    .preview-panel { min-width: 0; padding: 1.25rem; }
     .section-title { color: #a78bfa; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin: 1.15rem 0 .7rem; }
     .section-title:first-child { margin-top: 0; }
     label { display: grid; gap: .4rem; margin: .8rem 0; color: #d4d4d8; font-size: .82rem; }
@@ -27,7 +27,7 @@
     .checks { display: grid; gap: .7rem; margin-top: .8rem; }
     .check { display: flex; align-items: center; gap: .55rem; margin: 0; }
     .check input { width: auto; accent-color: #8b5cf6; }
-    .preview-stage { min-height: 300px; display: grid; place-items: center; padding: 2rem; border: 1px dashed #3f3f46; border-radius: 12px; background: #09090b; overflow: auto; }
+    .preview-stage { min-height: 220px; display: grid; place-items: center; padding: 1rem; border: 1px dashed #3f3f46; border-radius: 12px; background: #09090b; overflow: auto; }
     #preview { display: block; max-width: 100%; height: auto; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
     .preview-label { display: flex; justify-content: space-between; gap: 1rem; color: #a1a1aa; font-size: .78rem; margin-bottom: .8rem; }
     .output { margin-top: 1rem; }
