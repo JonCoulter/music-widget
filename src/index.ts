@@ -222,11 +222,12 @@ app.get("/svg", async (context) => {
           return stats;
         });
         if (!cachedStats) {
-          try {
-            widgetStats = await refreshStats;
-          } catch {
-            widgetStats = { loaded: true };
-          }
+          const safeRefresh = refreshStats.catch(() => ({ loaded: true }));
+          context.executionCtx.waitUntil(safeRefresh);
+          widgetStats = await Promise.race([
+            safeRefresh,
+            new Promise<{ loaded: true }>((resolve) => setTimeout(() => resolve({ loaded: true }), 1500))
+          ]);
         } else {
           context.executionCtx.waitUntil(refreshStats.catch(() => undefined));
         }
