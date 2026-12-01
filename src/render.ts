@@ -53,7 +53,7 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
     const indicator = track.nowPlaying ? ` <tspan fill="${options.nowColor}">●</tspan>` : "";
     const metadata = [artist, stat.replace(/^ · /, "")].filter(Boolean).join(" · ");
     const timeMarkup = options.showTime
-      ? `<text x="${options.width - 20}" y="${y + 47}" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(timestamp)}</text>`
+      ? `<g transform="translate(${options.width - 20} ${y + rowHeight / 2})"><text x="0" y="0" dominant-baseline="middle" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(timestamp)}</text></g>`
       : "";
     const titleMarkup = track.url && /^https:\/\/(?:musicbrainz\.org|listenbrainz\.org)\//.test(track.url)
       ? `<a href="${escapeXml(track.url)}"><text x="82" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text></a>`
