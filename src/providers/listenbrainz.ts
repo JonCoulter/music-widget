@@ -110,7 +110,7 @@ export async function getContent(
     return listen ? [{ ...mapListen(listen), nowPlaying: true }] : [];
   }
   if (mode === "recent" || mode === "history") {
-    const count = mode === "recent" ? 1 : Math.min(10, limit * 2);
+    const count = mode === "recent" ? 1 : Math.min(100, limit * 2);
     const data = await request(`/user/${encodedUser}/listens?count=${count}`, context);
     const tracks = (data?.payload?.listens ?? []).map(mapListen);
     return tracks.filter((track: Track, index: number) => index === 0

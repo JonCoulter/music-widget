@@ -47,7 +47,8 @@ app.get("/svg", async (context) => {
   }
 
   try {
-    const contentKey = `${options.user.toLowerCase()}|${options.mode}|${options.range}|${options.limit}|${options.stats}`;
+    const contentLimit = options.requireArtwork ? Math.min(50, options.limit * 10) : options.limit;
+    const contentKey = `${options.user.toLowerCase()}|${options.mode}|${options.range}|${contentLimit}|${options.stats}`;
     const contentCached = contentCache.get(contentKey);
     let result = contentCached && contentCached.expires > Date.now() ? contentCached.result : undefined;
     const edgeContentKey = new Request(`${new URL(context.req.url).origin}/__music-content/${encodeURIComponent(contentKey)}`);
@@ -72,7 +73,7 @@ app.get("/svg", async (context) => {
       }
     }
     if (!result) {
-      result = await getWidgetContent(options.user, options.mode, options.range, options.limit, {
+      result = await getWidgetContent(options.user, options.mode, options.range, contentLimit, {
         fetch: (input, init) => fetch(input, init),
         env: context.env
       }, options.stats);
@@ -98,8 +99,8 @@ app.get("/svg", async (context) => {
       }
     }));
     const tracks = options.requireArtwork
-      ? result.tracks.filter((track) => track.imageUrl && artwork.get(track.imageUrl))
-      : result.tracks;
+      ? result.tracks.filter((track) => track.imageUrl && artwork.get(track.imageUrl)).slice(0, options.limit)
+      : result.tracks.slice(0, options.limit);
     if (!tracks.length) throw new Error("No tracks with available album art found");
     const svg = renderCard(options, tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, result.stats);
     cache.set(key, {
