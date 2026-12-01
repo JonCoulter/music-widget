@@ -32,6 +32,9 @@
     input[type="range"] { accent-color: #8b5cf6; padding: 0; }
     output { color: #c4b5fd; font-variant-numeric: tabular-nums; }
     .checks { display: grid; gap: .5rem; margin-top: .6rem; }
+    .checks.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .settings-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .settings-row > label { min-width: 0; }
     .check { display: flex; align-items: center; gap: .55rem; margin: 0; }
     .check input { width: auto; accent-color: #8b5cf6; }
     .preview-stage { min-height: 170px; display: grid; place-items: center; padding: .75rem; border: 1px dashed #3f3f46; border-radius: 8px; background: #09090b; overflow: auto; }
@@ -48,7 +51,7 @@
     button:hover { background: #7c3aed; }
     button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
     #status { min-height: 1.2em; color: #a78bfa; font-size: .78rem; margin: .55rem 0 0; }
-    @media (max-width: 760px) { main { padding-top: 2rem; } .builder { grid-template-columns: 1fr; } .preview-panel { order: -1; } .preview-stage { min-height: 220px; padding: 1rem; } }
+    @media (max-width: 760px) { main { padding-top: 2rem; } .builder, .settings-row { grid-template-columns: 1fr; } .preview-panel { order: -1; } .preview-stage { min-height: 220px; padding: 1rem; } }
   </style>
 </head>
 <body>
@@ -64,27 +67,29 @@
           <input id="user" value="joncoulter" autocomplete="off">
         </label>
         <div class="section-title">Content</div>
-        <label>Content type
-          <select id="mode">
-            <option value="smart">Smart mix</option>
-            <option value="now">Now playing</option>
-            <option value="recent">Most recent</option>
-            <option value="history">Listening history</option>
-            <option value="top">Top track</option>
-            <option value="obsession">Most played this week</option>
-            <option value="list">Top tracks list</option>
-          </select>
-        </label>
-        <label>Time range
-          <select id="range">
-            <option value="all">All time</option>
-            <option value="7day">7 days</option>
-            <option value="1month">1 month</option>
-            <option value="3month">3 months</option>
-            <option value="6month">6 months</option>
-            <option value="12month">12 months</option>
-          </select>
-        </label>
+        <div class="settings-row">
+          <label>Content type
+            <select id="mode">
+              <option value="smart">Smart mix</option>
+              <option value="now">Now playing</option>
+              <option value="recent">Most recent</option>
+              <option value="history">Listening history</option>
+              <option value="top">Top track</option>
+              <option value="obsession">Most played this week</option>
+              <option value="list">Top tracks list</option>
+            </select>
+          </label>
+          <label>Time range
+            <select id="range">
+              <option value="all">All time</option>
+              <option value="7day">7 days</option>
+              <option value="1month">1 month</option>
+              <option value="3month">3 months</option>
+              <option value="6month">6 months</option>
+              <option value="12month">12 months</option>
+            </select>
+          </label>
+        </div>
         <label><span class="range-row"><span>Tracks</span><output id="limit-value">5</output></span>
           <input id="limit" type="range" min="1" max="10" value="5">
         </label>
@@ -115,17 +120,19 @@
           <label class="check"><input id="background-default" type="checkbox" checked> Use theme background</label>
           <p class="contrast" id="contrast">Text contrast is calculated from the selected colors.</p>
         </details>
-        <label>Profile placement
-          <select id="profile">
-            <option value="header">Header</option>
-            <option value="footer-left">Footer left</option>
-            <option value="footer-right">Footer right</option>
-            <option value="off">Hidden</option>
-          </select>
-        </label>
-        <label>Footer
-          <select id="footer"><option value="off">None</option><option value="wave">Wave</option></select>
-        </label>
+        <div class="settings-row">
+          <label>Profile placement
+            <select id="profile">
+              <option value="header">Header</option>
+              <option value="footer-left">Footer left</option>
+              <option value="footer-right">Footer right</option>
+              <option value="off">Hidden</option>
+            </select>
+          </label>
+          <label>Footer
+            <select id="footer"><option value="off">None</option><option value="wave">Wave</option></select>
+          </label>
+        </div>
         <label>Profile stats
           <select id="stats">
             <option value="off">Off</option>
@@ -135,22 +142,24 @@
           </select>
         </label>
         <div class="section-title">Profile shows</div>
-        <div class="checks">
+        <div class="checks compact">
           <label class="check"><input id="username" type="checkbox" checked> Username</label>
           <label class="check"><input id="picture" type="checkbox" checked> Picture</label>
         </div>
         <div class="section-title">Card elements</div>
-        <div class="checks">
+        <div class="checks compact">
           <label class="check"><input id="header" type="checkbox" checked> Title row</label>
           <label class="check"><input id="art" type="checkbox" checked> Album art</label>
           <label class="check"><input id="time" type="checkbox" checked> Show timestamps</label>
         </div>
-        <label><span class="range-row"><span>Corner radius</span><output id="radius-value">14px</output></span>
-          <input id="radius" type="range" min="0" max="40" value="14">
-        </label>
-        <label><span class="range-row"><span>Width</span><output id="width-value">520px</output></span>
-          <input id="width" type="range" min="280" max="900" step="10" value="520">
-        </label>
+        <div class="settings-row">
+          <label><span class="range-row"><span>Corner radius</span><output id="radius-value">14px</output></span>
+            <input id="radius" type="range" min="0" max="40" value="14">
+          </label>
+          <label><span class="range-row"><span>Width</span><output id="width-value">520px</output></span>
+            <input id="width" type="range" min="280" max="900" step="10" value="520">
+          </label>
+        </div>
       </form>
       <section class="preview-panel">
         <div class="preview-label"><span>Live preview</span><span id="provider-label">ListenBrainz</span></div>
