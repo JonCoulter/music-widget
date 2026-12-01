@@ -13,7 +13,7 @@ export interface Track {
 }
 
 export interface ProfileStats {
-  listens: number;
+  listens?: number;
   artists?: number;
   tracks?: number;
 }

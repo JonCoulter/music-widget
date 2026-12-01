@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { artworkAvailable, inlineArtwork } from "./artwork";
 import { parseOptions } from "./options";
 import { getWidgetContent } from "./providers";
+import { getProfileStats } from "./providers/listenbrainz";
 import { renderCard, renderError } from "./render";
 import type { Env } from "./types";
 import { recordUsage } from "./usage";
@@ -13,6 +14,7 @@ const contentCache = new Map<string, {
   expires: number;
   result: Awaited<ReturnType<typeof getWidgetContent>>;
 }>();
+const statsCache = new Map<string, { expires: number; stats: Awaited<ReturnType<typeof getProfileStats>> }>();
 type WidgetContent = Awaited<ReturnType<typeof getWidgetContent>>;
 
 function boundedSet<T>(map: Map<string, T>, key: string, value: T, maxEntries = 500): void {
@@ -123,7 +125,7 @@ app.get("/svg", async (context) => {
 
   try {
     const contentLimit = options.requireArtwork ? Math.min(24, options.limit * 5) : options.limit;
-    const contentKey = `v3|${options.user.toLowerCase()}|${options.mode}|${options.range}|${contentLimit}|${options.stats}`;
+    const contentKey = `v3|${options.user.toLowerCase()}|${options.mode}|${options.range}|${contentLimit}`;
     const contentCached = contentCache.get(contentKey);
     let result = contentCached && contentCached.expires > Date.now() ? contentCached.result : undefined;
     const edgeContentKey = new Request(`${new URL(context.req.url).origin}/__music-content/${encodeURIComponent(contentKey)}`);
@@ -151,7 +153,7 @@ app.get("/svg", async (context) => {
       result = await getWidgetContent(options.user, options.mode, options.range, contentLimit, {
         fetch: (input, init) => fetch(input, init),
         env: context.env
-      }, options.stats);
+      }, "off");
       boundedSet(contentCache, contentKey, {
         result,
         expires: Date.now() + cacheSeconds(context.env) * 1000
@@ -166,6 +168,22 @@ app.get("/svg", async (context) => {
       }
     }
     if (!result) throw new Error("Content unavailable");
+    let widgetStats = result.stats;
+    if (options.stats !== "off") {
+      const statsKey = options.user.toLowerCase();
+      const cachedStats = statsCache.get(statsKey);
+      if (cachedStats && cachedStats.expires > Date.now()) {
+        widgetStats = cachedStats.stats;
+      } else {
+        widgetStats = {};
+        context.executionCtx.waitUntil(getProfileStats(options.user, {
+          fetch: (input, init) => fetch(input, init),
+          env: context.env
+        }).then((stats) => {
+          boundedSet(statsCache, statsKey, { stats, expires: Date.now() + 15 * 60 * 1000 });
+        }).catch(() => undefined));
+      }
+    }
     const artwork = new Map<string, string | undefined>();
     const resolveTrackArtwork = async (track: typeof result.tracks[number]) => {
       const candidates = track.imageUrls?.length ? track.imageUrls : track.imageUrl ? [track.imageUrl] : [];
@@ -192,7 +210,7 @@ app.get("/svg", async (context) => {
       ? result.tracks.filter((track) => track.imageUrl && artwork.get(track.imageUrl)).slice(0, options.limit)
       : result.tracks.slice(0, options.limit);
     if (!tracks.length) throw new Error("No tracks with available album art found");
-    const svg = renderCard(options, tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, result.stats);
+    const svg = renderCard(options, tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, widgetStats);
     boundedSet(cache, key, {
       value: svg,
       expires: Date.now() + cacheSeconds(context.env) * 1000,
