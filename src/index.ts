@@ -92,7 +92,7 @@ app.get("/svg", async (context) => {
     if (!result) throw new Error("Content unavailable");
     const artwork = new Map<string, string | undefined>();
     await Promise.all(result.tracks.map(async (track) => {
-      if (track.imageUrl) artwork.set(track.imageUrl, await inlineArtwork(track.imageUrl, fetch));
+      if (track.imageUrl) artwork.set(track.imageUrl, await inlineArtwork(track.imageUrl, (input, init) => fetch(input, init)));
     }));
     const tracks = options.requireArtwork
       ? result.tracks.filter((track) => track.imageUrl && artwork.get(track.imageUrl))
