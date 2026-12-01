@@ -178,15 +178,22 @@ app.get("/svg", async (context) => {
     if (options.stats !== "off") {
       const statsKey = options.user.toLowerCase();
       const cachedStats = statsCache.get(statsKey);
-      if (cachedStats && cachedStats.expires > Date.now()) {
+      if (cachedStats) {
         widgetStats = cachedStats.stats;
-      } else {
-        widgetStats = { loaded: false };
+      }
+      if (!cachedStats || cachedStats.expires <= Date.now()) {
+        if (!cachedStats) widgetStats = { loaded: false };
         context.executionCtx.waitUntil(getProfileStats(options.user, {
           fetch: (input, init) => fetch(input, init),
           env: context.env
         }).then((stats) => {
-          boundedSet(statsCache, statsKey, { stats, expires: Date.now() + 15 * 60 * 1000 });
+          const hasData = stats.listens !== undefined || stats.artists !== undefined || stats.tracks !== undefined;
+          const previousHasData = cachedStats?.stats.listens !== undefined
+            || cachedStats?.stats.artists !== undefined
+            || cachedStats?.stats.tracks !== undefined;
+          if (hasData || !previousHasData) {
+            boundedSet(statsCache, statsKey, { stats, expires: Date.now() + 15 * 60 * 1000 });
+          }
         }).catch(() => undefined));
       }
     }
