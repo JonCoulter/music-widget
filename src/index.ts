@@ -130,7 +130,7 @@ app.get("/svg", async (context) => {
 
   try {
     phase = "content";
-    const contentLimit = options.requireArtwork ? Math.min(24, options.limit * 5) : options.limit;
+    const contentLimit = options.requireArtwork ? Math.min(20, options.limit * 2) : options.limit;
     const contentKey = `v3|${options.user.toLowerCase()}|${options.mode}|${options.range}|${contentLimit}`;
     const contentCached = contentCache.get(contentKey);
     let result = contentCached && contentCached.expires > Date.now() ? contentCached.result : undefined;
