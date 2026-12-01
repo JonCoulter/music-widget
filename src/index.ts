@@ -12,7 +12,6 @@ const contentCache = new Map<string, {
   expires: number;
   result: Awaited<ReturnType<typeof getWidgetContent>>;
 }>();
-const contentInflight = new Map<string, Promise<Awaited<ReturnType<typeof getWidgetContent>>>>();
 type WidgetContent = Awaited<ReturnType<typeof getWidgetContent>>;
 
 function cacheSeconds(env: Env): number {
@@ -73,31 +72,22 @@ app.get("/svg", async (context) => {
       }
     }
     if (!result) {
-      let pending = contentInflight.get(contentKey);
-      if (!pending) {
-        pending = getWidgetContent(options.user, options.mode, options.range, options.limit, {
-          fetch: (input, init) => fetch(input, init),
-          env: context.env
-        }).then(async (freshResult) => {
-          contentCache.set(contentKey, {
-            result: freshResult,
-            expires: Date.now() + cacheSeconds(context.env) * 1000
-          });
-          try {
-            await edgeCache?.put(edgeContentKey, new Response(JSON.stringify(freshResult), {
-              headers: {
-                "Content-Type": "application/json",
-                "Cache-Control": `public, max-age=${cacheSeconds(context.env)}`
-              }
-            }));
-          } catch {
-            // The isolate cache still protects subsequent requests locally.
+      result = await getWidgetContent(options.user, options.mode, options.range, options.limit, {
+        fetch: (input, init) => fetch(input, init),
+        env: context.env
+      });
+      contentCache.set(contentKey, {
+        result,
+        expires: Date.now() + cacheSeconds(context.env) * 1000
+      });
+      if (edgeCache) {
+        context.executionCtx.waitUntil(edgeCache.put(edgeContentKey, new Response(JSON.stringify(result), {
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": `public, max-age=${cacheSeconds(context.env)}`
           }
-          return freshResult;
-        }).finally(() => contentInflight.delete(contentKey));
-        contentInflight.set(contentKey, pending);
+        })));
       }
-      result = await pending;
     }
     if (!result) throw new Error("Content unavailable");
     const artwork = new Map<string, string | undefined>();
