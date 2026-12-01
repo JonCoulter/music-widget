@@ -126,12 +126,20 @@
       </form>
       <section class="preview-panel">
         <div class="preview-label"><span>Live preview</span><span id="provider-label">ListenBrainz</span></div>
-        <div class="preview-stage"><img id="preview" alt="Music widget preview"></div>
         <div class="output">
-          <label for="markdown">Markdown</label>
-          <div class="output-row"><code id="markdown"></code><button id="copy" type="button">Copy</button></div>
+          <label for="format">Copy embed as</label>
+          <div class="output-row">
+            <select id="format" aria-label="Copy format">
+              <option value="markdown">Markdown</option>
+              <option value="html">HTML</option>
+              <option value="url">Image URL</option>
+            </select>
+            <button id="copy" type="button">Copy</button>
+          </div>
+          <code id="output-code"></code>
           <p id="status" aria-live="polite"></p>
         </div>
+        <div class="preview-stage"><img id="preview" alt="Music widget preview"></div>
       </section>
     </section>
   </main>
@@ -157,16 +165,22 @@
       if (!$("username").checked) params.set("username", "0");
       const url = `${location.origin}/svg?${params}`;
       $("preview").src = url;
-      $("markdown").textContent = `![Recently played](${url})`;
+      const outputs = {
+        markdown: `![Recently played](${url})`,
+        html: `<img src="${url}" alt="Recently played music">`,
+        url
+      };
+      $("output-code").textContent = outputs[$("format").value];
       $("limit-value").textContent = $("limit").value;
       $("radius-value").textContent = `${$("radius").value}px`;
       $("width-value").textContent = `${$("width").value}px`;
       $("status").textContent = "";
     }
     fields.forEach(id => $(id).addEventListener("input", update));
+    $("format").addEventListener("change", update);
     $("copy").addEventListener("click", async () => {
-      await navigator.clipboard.writeText($("markdown").textContent);
-      $("status").textContent = "Markdown copied to clipboard.";
+      await navigator.clipboard.writeText($("output-code").textContent);
+      $("status").textContent = `${$("format").selectedOptions[0].text} copied to clipboard.`;
     });
     update();
   </script>
