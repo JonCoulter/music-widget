@@ -81,7 +81,7 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
     const artMarkup = !options.showArtwork
       ? ""
       : art
-        ? `<image href="${art}" x="${horizontalPadding}" y="${artworkY}" width="${artworkSize}" height="${artworkSize}" clip-path="inset(0 round 6px)" preserveAspectRatio="xMidYMid slice"/>`
+        ? `<image href="${escapeXml(art)}" x="${horizontalPadding}" y="${artworkY}" width="${artworkSize}" height="${artworkSize}" clip-path="inset(0 round 6px)" preserveAspectRatio="xMidYMid slice"/>`
         : `<g><rect x="${horizontalPadding}" y="${artworkY}" width="${artworkSize}" height="${artworkSize}" rx="6" fill="${options.placeholderColor}"/><circle cx="${horizontalPadding + artworkSize / 2}" cy="${artworkY + artworkSize / 2}" r="9" fill="none" stroke="${options.placeholderInk}" stroke-width="3" stroke-opacity=".8"/><circle cx="${horizontalPadding + artworkSize / 2}" cy="${artworkY + artworkSize / 2}" r="3" fill="${options.placeholderInk}"/></g>`;
     const indicator = track.nowPlaying
       ? `<g transform="translate(${textX} ${y + 34})" fill="${options.nowColor}"><rect class="music-eq" x="0" y="-4" width="2" height="8"/><rect class="music-eq" x="4" y="-7" width="2" height="14" style="animation-delay:.2s"/><rect class="music-eq" x="8" y="-5" width="2" height="10" style="animation-delay:.1s"/></g>`
