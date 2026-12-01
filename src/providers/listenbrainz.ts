@@ -91,6 +91,10 @@ export async function getContent(
     data = await request(`/stats/user/${encodedUser}/recordings?range=all_time&count=1`, context);
     recordings = data?.payload?.recordings ?? [];
   }
+  if (mode === "smart" && recordings.length === 0) {
+    const recent = await request(`/user/${encodedUser}/listens?count=${limit}`, context);
+    return (recent?.payload?.listens ?? []).slice(0, limit).map(mapListen);
+  }
   if (mode === "list") return recordings.slice(0, limit).map(mapRecording);
   if (mode === "smart" || mode === "obsession" || mode === "top") {
     return recordings.slice(0, 1).map((recording: any, index: number) => mapRecording(recording, index));

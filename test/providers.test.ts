@@ -33,4 +33,20 @@ describe("ListenBrainz provider", () => {
     expect(result.tracks[0].nowPlaying).toBe(true);
     expect(result.tracks[0].title).toBe("Live Song");
   });
+
+  it("falls back to recent history when smart stats are empty", async () => {
+    const fetcher = async (input: RequestInfo | URL) => {
+      if (String(input).includes("/stats/")) return response({ payload: { recordings: [] } });
+      return response({
+        payload: {
+          listens: [{ listened_at: 1, track_metadata: { track_name: "Recent Song", artist_name: "Artist" } }]
+        }
+      });
+    };
+    const result = await getWidgetContent("joncoulter", "smart", "all", 5, {
+      fetch: fetcher as typeof fetch,
+      env: {}
+    });
+    expect(result.tracks[0].title).toBe("Recent Song");
+  });
 });
