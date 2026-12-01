@@ -322,6 +322,7 @@
       const validUser = username.length > 0 && username.length <= 120 && !/[\u0000-\u001f\u007f]/.test(username);
       const url = buildUrl();
       $("preview").src = url;
+      $("status").textContent = validUser ? "Loading preview…" : "Enter a valid ListenBrainz username to copy an embed.";
       const outputs = {
         markdown: `![Recently played](${url})`,
         "markdown-link": `[![Recently played](${url})](https://listenbrainz.org/user/${encodeURIComponent($("user").value.trim())}/)`,
@@ -335,7 +336,6 @@
       $("background").disabled = $("background-default").checked;
       $("copy").disabled = !validUser;
       $("copy-url").disabled = !validUser;
-      $("status").textContent = validUser ? "" : "Enter a valid ListenBrainz username to copy an embed.";
       saveSettings();
     }
     function scheduleUpdate() {
