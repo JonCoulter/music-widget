@@ -10,6 +10,10 @@ export interface Options {
   textColor: string;
   artistColor: string;
   metaColor: string;
+  borderColor: string;
+  dividerColor: string;
+  placeholderColor: string;
+  placeholderInk: string;
   accent: string;
   nowColor: string;
   radius: number;
@@ -81,17 +85,17 @@ export function parseOptions(url: URL): Options {
   const width = Math.min(1000, Math.max(260, Number.parseInt(url.searchParams.get("width") ?? "400", 10) || 400));
   const parsedRadius = Number.parseInt(url.searchParams.get("radius") ?? "", 10);
   const radius = Number.isFinite(parsedRadius) ? Math.min(40, Math.max(0, parsedRadius)) : 10;
-  const palettes: Record<Options["theme"], { background: string; text: string; artist: string; meta: string; accent: string }> = {
-    auto: { background: "var(--widget-bg)", text: "var(--widget-text)", artist: "var(--widget-artist)", meta: "var(--widget-meta)", accent: "var(--widget-accent)" },
-    dark: { background: "#151b23", text: "#e9eef5", artist: "#9fadbd", meta: "#7d8b9c", accent: "#58a6ff" },
-    legacy: { background: "#212121", text: "#f0f0f0", artist: "#b0b0b0", meta: "#8a8a8a", accent: "#d51007" },
-    light: { background: "#ffffff", text: "#1f2328", artist: "#59636e", meta: "#818b98", accent: "#d51007" },
-    nord: { background: "#2e3440", text: "#eceff4", artist: "#88c0d0", meta: "#7b88a1", accent: "#88c0d0" },
-    catppuccin: { background: "#1e1e2e", text: "#cdd6f4", artist: "#cba6f7", meta: "#7f849c", accent: "#f38ba8" },
-    transparent: { background: "none", text: "#8b949e", artist: "#8b949e", meta: "#6e7681", accent: "#d51007" },
-    dracula: { background: "#282a36", text: "#f8f8f2", artist: "#bd93f9", meta: "#808db4", accent: "#ff79c6" },
-    tokyonight: { background: "#1a1b26", text: "#c0caf5", artist: "#7aa2f7", meta: "#767fa9", accent: "#bb9af7" },
-    midnight: { background: "#111827", text: "#f9fafb", artist: "#c4b5fd", meta: "#9ca3af", accent: "#a78bfa" }
+  const palettes: Record<Options["theme"], { background: string; text: string; artist: string; meta: string; accent: string; border: string; divider: string; placeholder: string; placeholderInk: string }> = {
+    auto: { background: "var(--widget-bg)", text: "var(--widget-text)", artist: "var(--widget-artist)", meta: "var(--widget-meta)", accent: "var(--widget-accent)", border: "var(--widget-border)", divider: "var(--widget-divider)", placeholder: "var(--widget-placeholder)", placeholderInk: "var(--widget-placeholder-ink)" },
+    dark: { background: "#151b23", text: "#e9eef5", artist: "#9fadbd", meta: "#7d8b9c", accent: "#58a6ff", border: "#2a323d", divider: "#232b36", placeholder: "#1d242e", placeholderInk: "#435060" },
+    legacy: { background: "#212121", text: "#f0f0f0", artist: "#b0b0b0", meta: "#8a8a8a", accent: "#d51007", border: "#2f2f2f", divider: "#2e2e2e", placeholder: "#2b2b2b", placeholderInk: "#585858" },
+    light: { background: "#ffffff", text: "#1f2328", artist: "#59636e", meta: "#818b98", accent: "#d51007", border: "#d0d7de", divider: "#eaeef2", placeholder: "#eaeef2", placeholderInk: "#c8d1da" },
+    nord: { background: "#2e3440", text: "#eceff4", artist: "#88c0d0", meta: "#7b88a1", accent: "#88c0d0", border: "#3b4252", divider: "#3b4252", placeholder: "#3b4252", placeholderInk: "#4c566a" },
+    catppuccin: { background: "#1e1e2e", text: "#cdd6f4", artist: "#cba6f7", meta: "#7f849c", accent: "#f38ba8", border: "#313244", divider: "#313244", placeholder: "#313244", placeholderInk: "#45475a" },
+    transparent: { background: "none", text: "#8b949e", artist: "#8b949e", meta: "#6e7681", accent: "#d51007", border: "none", divider: "#8b949e33", placeholder: "#6e768133", placeholderInk: "#8b949e55" },
+    dracula: { background: "#282a36", text: "#f8f8f2", artist: "#bd93f9", meta: "#808db4", accent: "#ff79c6", border: "#44475a", divider: "#393a45", placeholder: "#343746", placeholderInk: "#585961" },
+    tokyonight: { background: "#1a1b26", text: "#c0caf5", artist: "#7aa2f7", meta: "#767fa9", accent: "#bb9af7", border: "#2c2e3d", divider: "#272937", placeholder: "#272937", placeholderInk: "#404356" },
+    midnight: { background: "#111827", text: "#f9fafb", artist: "#c4b5fd", meta: "#9ca3af", accent: "#a78bfa", border: "#374151", divider: "#1f2937", placeholder: "#1f2937", placeholderInk: "#4b5563" }
   };
   const palette = palettes[theme];
   const profileValues = ["header", "footer-left", "footer-right", "off"] as const;
@@ -129,6 +133,10 @@ export function parseOptions(url: URL): Options {
     textColor,
     artistColor,
     metaColor,
+    borderColor: palette.border,
+    dividerColor: palette.divider,
+    placeholderColor: palette.placeholder,
+    placeholderInk: palette.placeholderInk,
     accent: hexParam(url.searchParams.get("accent_color") ?? url.searchParams.get("accent"), palette.accent),
     nowColor: hexParam(url.searchParams.get("now_color"), palette.accent),
     radius,
