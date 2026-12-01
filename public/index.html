@@ -86,12 +86,39 @@
         <label>Theme
           <select id="theme">
             <option value="dark">Dark</option>
+            <option value="legacy">Legacy</option>
+            <option value="nord">Nord</option>
+            <option value="catppuccin">Catppuccin</option>
+            <option value="dracula">Dracula</option>
+            <option value="tokyonight">Tokyo Night</option>
             <option value="midnight">Midnight</option>
             <option value="light">Light</option>
+            <option value="transparent">Transparent</option>
           </select>
         </label>
         <label>Accent color
-          <input id="accent" type="text" value="#a78bfa" pattern="#?[0-9a-fA-F]{6}">
+          <input id="accent" type="text" value="#a78bfa" pattern="#?[0-9a-fA-F]{3,8}">
+        </label>
+        <label>Background color
+          <input id="background" type="text" placeholder="Theme default" pattern="#?[0-9a-fA-F]{3,8}">
+        </label>
+        <label>Profile placement
+          <select id="profile">
+            <option value="header">Header</option>
+            <option value="footer-left">Footer left</option>
+            <option value="footer-right">Footer right</option>
+            <option value="off">Hidden</option>
+          </select>
+        </label>
+        <label>Footer
+          <select id="footer"><option value="off">None</option><option value="wave">Wave</option></select>
+        </label>
+        <div class="checks">
+          <label class="check"><input id="time" type="checkbox" checked> Show timestamps</label>
+          <label class="check"><input id="username" type="checkbox" checked> Show username</label>
+        </div>
+        <label><span class="range-row"><span>Corner radius</span><output id="radius-value">14px</output></span>
+          <input id="radius" type="range" min="0" max="40" value="14">
         </label>
         <label><span class="range-row"><span>Width</span><output id="width-value">520px</output></span>
           <input id="width" type="range" min="280" max="900" step="10" value="520">
@@ -110,7 +137,7 @@
   </main>
   <script>
     const $ = id => document.getElementById(id);
-    const fields = ["user", "mode", "range", "limit", "theme", "accent", "width", "header", "art"];
+    const fields = ["user", "mode", "range", "limit", "theme", "accent", "background", "profile", "footer", "radius", "width", "header", "art", "time", "username"];
     function update() {
       const params = new URLSearchParams();
       params.set("user", $("user").value.trim());
@@ -118,14 +145,21 @@
       params.set("range", $("range").value);
       params.set("limit", $("limit").value);
       params.set("theme", $("theme").value);
-      params.set("accent", $("accent").value.replace("#", ""));
+      if ($("accent").value) params.set("accent_color", $("accent").value.replace("#", ""));
+      if ($("background").value) params.set("bg_color", $("background").value.replace("#", ""));
+      params.set("profile", $("profile").value);
+      params.set("footer", $("footer").value);
+      params.set("radius", $("radius").value);
       params.set("width", $("width").value);
       if (!$("header").checked) params.set("header", "0");
       if (!$("art").checked) params.set("art", "0");
+      if (!$("time").checked) params.set("time", "0");
+      if (!$("username").checked) params.set("username", "0");
       const url = `${location.origin}/svg?${params}`;
       $("preview").src = url;
       $("markdown").textContent = `![Recently played](${url})`;
       $("limit-value").textContent = $("limit").value;
+      $("radius-value").textContent = `${$("radius").value}px`;
       $("width-value").textContent = `${$("width").value}px`;
       $("status").textContent = "";
     }

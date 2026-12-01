@@ -12,7 +12,9 @@ After deploying the Worker, add this to a profile README:
 
 Content modes include `smart`, `now`, `recent`, `history`, `top`, `obsession`, and `list`. Top/list modes accept `range=all`, `7day`, `1month`, `3month`, `6month`, or `12month`.
 
-Other options include `limit` (1-10), `width` (280-900), `theme` (`dark`, `light`, `midnight`), `accent` (six-digit hex), `header=0`, and `art=0`.
+Visual options include `width` (280-900), `radius` (0-40), `theme` (`dark`, `legacy`, `light`, `nord`, `catppuccin`, `transparent`, `dracula`, `tokyonight`, `midnight`), `bg_color`, `text_color`, `artist_color`, `meta_color`, and `accent_color`.
+
+Layout options include `header=0`, `art=0`, `time=0`, `username=0`, `profile` (`header`, `footer-left`, `footer-right`, `off`), and `footer=wave`. Colors accept 3-, 4-, 6-, or 8-digit hex values without `#`.
 
 Open the Worker root for a small URL configurator.
 

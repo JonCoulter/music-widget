@@ -10,10 +10,13 @@ function escapeXml(value: string): string {
 function relativeTime(timestamp?: number): string {
   if (!timestamp) return "recently";
   const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
-  if (seconds < 60) return `${seconds}s ago`;
+  if (seconds < 60) return "just now";
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-  return `${Math.floor(seconds / 86400)}d ago`;
+  if (seconds < 604800) return `${Math.floor(seconds / 86400)}d ago`;
+  if (seconds < 2629800) return `${Math.floor(seconds / 604800)}w ago`;
+  if (seconds < 31557600) return `${Math.floor(seconds / 2629800)}mo ago`;
+  return `${Math.floor(seconds / 31557600)}y ago`;
 }
 
 export function renderError(message: string, width = 520): string {
@@ -34,7 +37,8 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
   const titleText = titles[options.mode];
   const rowHeight = 68;
   const headerHeight = options.showHeader ? 54 : 18;
-  const height = headerHeight + tracks.length * rowHeight + 18;
+  const footerHeight = options.profile !== "header" || options.footer === "wave" ? 32 : 18;
+  const height = headerHeight + tracks.length * rowHeight + footerHeight;
   const rows = tracks.map((track, index) => {
     const y = headerHeight + index * rowHeight;
     const art = options.showArtwork ? artwork(track) : undefined;
@@ -45,14 +49,23 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
     const rank = track.rank ? `${track.rank}. ` : "";
     const artMarkup = art
       ? `<image href="${art}" x="20" y="${y + 8}" width="48" height="48" preserveAspectRatio="xMidYMid slice"/>`
-      : `<rect x="20" y="${y + 8}" width="48" height="48" rx="8" fill="${options.accent}"/><text x="44" y="${y + 39}" text-anchor="middle" fill="${options.background}" font-size="22">♫</text>`;
+      : `<rect x="20" y="${y + 8}" width="48" height="48" rx="8" fill="${options.accent}"/><text x="44" y="${y + 39}" text-anchor="middle" fill="${options.background === "transparent" ? options.textColor : options.background}" font-size="22">♫</text>`;
     const indicator = track.nowPlaying ? ` <tspan fill="${options.accent}">●</tspan>` : "";
-    return `<g>${artMarkup}<text x="82" y="${y + 28}" fill="${options.theme === "light" ? "#18181b" : "#fafafa"}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text><text x="82" y="${y + 47}" fill="${options.theme === "light" ? "#52525b" : "#a1a1aa"}" font-family="system-ui,sans-serif" font-size="12">${artist} · ${escapeXml(timestamp)}${stat}</text></g>`;
+    const metadata = [artist, options.showTime ? timestamp : "", stat.replace(/^ · /, "")].filter(Boolean).join(" · ");
+    const titleMarkup = track.url && /^https:\/\/(?:musicbrainz\.org|listenbrainz\.org)\//.test(track.url)
+      ? `<a href="${escapeXml(track.url)}"><text x="82" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text></a>`
+      : `<text x="82" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text>`;
+    const tooltip = escapeXml([track.title, track.artist, track.album].filter(Boolean).join(" · "));
+    return `<g><title>${tooltip}</title>${artMarkup}${titleMarkup}<text x="82" y="${y + 47}" fill="${options.artistColor}" font-family="system-ui,sans-serif" font-size="12">${escapeXml(metadata)}</text><line x1="20" y1="${y + 67}" x2="${options.width - 20}" y2="${y + 67}" stroke="${options.metaColor}" stroke-opacity=".2"/></g>`;
   }).join("");
-  const foreground = options.theme === "light" ? "#18181b" : "#fafafa";
-  const secondary = options.theme === "light" ? "#71717a" : "#a1a1aa";
-  const header = options.showHeader
-    ? `<text x="20" y="31" fill="${foreground}" font-family="system-ui,sans-serif" font-size="17" font-weight="800">${titleText}</text><text x="${options.width - 20}" y="30" text-anchor="end" fill="${secondary}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(provider)}</text>`
+  const profile = options.showUsername && (options.profile === "footer-left" || options.profile === "footer-right")
+    ? `<text x="${options.profile === "footer-left" ? 20 : options.width - 20}" y="${height - 12}" text-anchor="${options.profile === "footer-left" ? "start" : "end"}" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">@${escapeXml(options.user)}</text>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${options.width}" height="${height}" viewBox="0 0 ${options.width} ${height}" role="img" aria-label="${escapeXml(titleText)}"><title>${escapeXml(titleText)}</title><rect width="100%" height="100%" rx="14" fill="${options.background}"/>${header}${rows}</svg>`;
+  const wave = options.footer === "wave"
+    ? `<path d="M20 ${height - 17} Q ${options.width * .25} ${height - 29} ${options.width * .5} ${height - 17} T ${options.width - 20} ${height - 17}" fill="none" stroke="${options.accent}" stroke-opacity=".55" stroke-width="2"/>`
+    : "";
+  const header = options.showHeader
+    ? `<text x="20" y="31" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="17" font-weight="800">${titleText}</text><text x="${options.width - 20}" y="30" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${options.profile === "header" && options.showUsername ? `@${escapeXml(options.user)}` : escapeXml(provider)}</text>`
+    : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${options.width}" height="${height}" viewBox="0 0 ${options.width} ${height}" role="img" aria-label="${escapeXml(titleText)}"><title>${escapeXml(titleText)}</title><rect width="100%" height="100%" rx="${options.radius}" fill="${options.background}"/>${header}${rows}${wave}${profile}</svg>`;
 }
