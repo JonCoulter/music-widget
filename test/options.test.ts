@@ -5,7 +5,7 @@ describe("parseOptions", () => {
   it("uses ListenBrainz and clamps unsafe values", () => {
     const options = parseOptions(new URL("https://example.test/svg?user=joncoulter&limit=99&width=1"));
     expect(options.limit).toBe(10);
-    expect(options.width).toBe(280);
+    expect(options.width).toBe(260);
   });
 
   it("accepts validated colors", () => {

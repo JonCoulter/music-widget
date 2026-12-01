@@ -53,8 +53,8 @@ export function parseOptions(url: URL): Options {
     ? (url.searchParams.get("theme") as Options["theme"])
     : "dark";
   const limit = Math.min(10, Math.max(1, Number.parseInt(url.searchParams.get("limit") ?? "5", 10) || 5));
-  const width = Math.min(900, Math.max(280, Number.parseInt(url.searchParams.get("width") ?? "520", 10) || 520));
-  const radius = Math.min(40, Math.max(0, Number.parseInt(url.searchParams.get("radius") ?? "14", 10) || 0));
+  const width = Math.min(1000, Math.max(260, Number.parseInt(url.searchParams.get("width") ?? "400", 10) || 400));
+  const radius = Math.min(40, Math.max(0, Number.parseInt(url.searchParams.get("radius") ?? "10", 10) || 0));
   const palettes: Record<Options["theme"], { background: string; text: string; artist: string; meta: string; accent: string }> = {
     auto: { background: "var(--widget-bg)", text: "var(--widget-text)", artist: "var(--widget-artist)", meta: "var(--widget-meta)", accent: "var(--widget-accent)" },
     dark: { background: "#151b23", text: "#e9eef5", artist: "#9fadbd", meta: "#7d8b9c", accent: "#d51007" },
