@@ -48,7 +48,7 @@ app.get("/svg", async (context) => {
 
   try {
     const contentLimit = options.requireArtwork ? Math.min(50, options.limit * 10) : options.limit;
-    const contentKey = `${options.user.toLowerCase()}|${options.mode}|${options.range}|${contentLimit}|${options.stats}`;
+    const contentKey = `v2|${options.user.toLowerCase()}|${options.mode}|${options.range}|${contentLimit}|${options.stats}`;
     const contentCached = contentCache.get(contentKey);
     let result = contentCached && contentCached.expires > Date.now() ? contentCached.result : undefined;
     const edgeContentKey = new Request(`${new URL(context.req.url).origin}/__music-content/${encodeURIComponent(contentKey)}`);
