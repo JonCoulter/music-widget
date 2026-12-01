@@ -32,7 +32,7 @@ export function renderError(message: string, width = 520, options?: Options): st
   const metaColor = options?.metaColor ?? "#a1a1aa";
   const radius = options?.radius ?? 10;
   const title = options?.customTitle || "Music widget";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="96" viewBox="0 0 ${width} 96" role="img" aria-label="${safe}"><title>${escapeXml(title)}</title><rect x=".5" y=".5" width="${width - 1}" height="95" rx="${radius}" fill="${background}" stroke="${metaColor}" stroke-opacity=".28"/><text x="16" y="42" fill="${textColor}" font-family="system-ui,sans-serif" font-size="16" font-weight="700">${escapeXml(title)}</text><text x="16" y="68" fill="${metaColor}" font-family="system-ui,sans-serif" font-size="13">${safe}</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="96" viewBox="0 0 ${width} 96" role="img" aria-label="${safe}"><title>${escapeXml(title)}</title><rect x=".5" y=".5" width="${width - 1}" height="95" rx="${radius}" fill="${background}" stroke="${metaColor}" stroke-opacity=".28"/><text x="16" y="42" fill="${textColor}" font-family="system-ui,sans-serif" font-size="16" font-weight="600">${escapeXml(title)}</text><text x="16" y="68" fill="${metaColor}" font-family="system-ui,sans-serif" font-size="13">${safe}</text></svg>`;
 }
 
 function formatCount(value?: number): string {
@@ -91,8 +91,8 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
       ? `<g transform="translate(${options.width - horizontalPadding} ${y + rowHeight / 2})"><text x="0" y="0" dominant-baseline="middle" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(timestamp)}</text></g>`
       : "";
     const titleMarkup = track.url && /^https:\/\/(?:musicbrainz\.org|listenbrainz\.org)\//.test(track.url)
-      ? `<a href="${escapeXml(track.url)}"><text x="${textX}" y="${y + 23}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${escapeXml(rank + title)}</text></a>${indicator}`
-      : `<text x="${textX}" y="${y + 23}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${escapeXml(rank + title)}</text>${indicator}`;
+      ? `<a href="${escapeXml(track.url)}"><text x="${textX}" y="${y + 23}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="600">${escapeXml(rank + title)}</text></a>${indicator}`
+      : `<text x="${textX}" y="${y + 23}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="600">${escapeXml(rank + title)}</text>${indicator}`;
     const tooltip = escapeXml([track.title, track.artist, track.album].filter(Boolean).join(" · "));
     return `<g><title>${tooltip}</title>${artMarkup}${titleMarkup}<text x="${textX}" y="${y + 41}" fill="${options.artistColor}" font-family="system-ui,sans-serif" font-size="12">${escapeXml(metadata)}</text>${timeMarkup}<line x1="${horizontalPadding}" y1="${y + rowHeight - 1}" x2="${options.width - horizontalPadding}" y2="${y + rowHeight - 1}" stroke="${options.metaColor}" stroke-opacity=".2"/></g>`;
   }).join("");
@@ -111,7 +111,7 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
           const x = options.stats === "block-center"
             ? options.width * ((index + 0.5) / 3)
             : 24 + index * Math.max(90, (options.width - 48) / 3);
-          return `<g><text x="${x}" y="${height - footerHeight + 20}" text-anchor="${options.stats === "block-center" ? "middle" : "start"}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${formatCount(value)}</text><text x="${x}" y="${height - footerHeight + 37}" text-anchor="${options.stats === "block-center" ? "middle" : "start"}" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="10">${label}</text></g>`;
+          return `<g><text x="${x}" y="${height - footerHeight + 20}" text-anchor="${options.stats === "block-center" ? "middle" : "start"}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="600">${formatCount(value)}</text><text x="${x}" y="${height - footerHeight + 37}" text-anchor="${options.stats === "block-center" ? "middle" : "start"}" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="10">${label}</text></g>`;
         }).join("");
   const autoStyles = options.theme === "auto"
     ? `<style>:root{--widget-bg:#151b23;--widget-text:#e9eef5;--widget-artist:#9fadbd;--widget-meta:#7d8b9c;--widget-accent:#58a6ff}@media(prefers-color-scheme:light){:root{--widget-bg:#ffffff;--widget-text:#1f2328;--widget-artist:#59636e;--widget-meta:#818b98;--widget-accent:#0969da}}</style>`
@@ -120,7 +120,7 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
     ? `<style>@keyframes music-eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}.music-eq{transform-box:fill-box;transform-origin:center bottom;animation:music-eq .9s ease-in-out infinite alternate}@media(prefers-reduced-motion:reduce){.music-eq{animation:none}}</style>`
     : "";
   const header = options.showHeader
-    ? `<text x="20" y="31" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="17" font-weight="800">${titleText}</text>${options.profile === "header" ? `${options.showPicture ? renderAvatar(options.width - 22, 24, options.metaColor) : ""}${options.showUsername ? `<text x="${options.width - (options.showPicture ? 38 : 20)}" y="28" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">@${escapeXml(options.user)}</text>` : ""}` : `<text x="${options.width - 20}" y="30" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(provider)}</text>`}`
+    ? `<text x="20" y="31" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="17" font-weight="700">${titleText}</text>${options.profile === "header" ? `${options.showPicture ? renderAvatar(options.width - 22, 24, options.metaColor) : ""}${options.showUsername ? `<text x="${options.width - (options.showPicture ? 38 : 20)}" y="28" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">@${escapeXml(options.user)}</text>` : ""}` : `<text x="${options.width - 20}" y="30" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(provider)}</text>`}`
     : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${options.width}" height="${height}" viewBox="0 0 ${options.width} ${height}" role="img" aria-label="${escapeXml(titleText)}"><title>${escapeXml(titleText)}</title>${autoStyles}${motionStyles}<rect x=".5" y=".5" width="${options.width - 1}" height="${height - 1}" rx="${options.radius}" fill="${options.background}" stroke="${options.metaColor}" stroke-opacity=".28"/>${header}${rows}${statsMarkup}${wave}${profile}</svg>`;
 }
