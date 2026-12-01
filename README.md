@@ -35,4 +35,31 @@ npx wrangler secret put LISTENBRAINZ_API_KEY
 npm run deploy
 ```
 
+## Usage metrics
+
+The Worker writes best-effort custom events to the `USAGE_ANALYTICS` Cloudflare Analytics Engine dataset. Each event records:
+
+- `blob1`: `widget_render`
+- `blob2`: normalized ListenBrainz username
+- `blob3`: content mode
+- `blob4`: time range
+- `blob5`: `success` or `error`
+- `blob6`: `hit` or `miss` for the Worker’s in-memory cache
+- `double1`: render latency in milliseconds
+- `double2`: number of tracks rendered
+
+Cloudflare’s Worker dashboard provides request, error, and CPU metrics. For custom usage metrics, open the Analytics Engine dataset in the Cloudflare dashboard and run queries such as:
+
+```sql
+SELECT
+  COUNT(*) AS widget_requests,
+  COUNT(DISTINCT blob2) AS unique_accounts,
+  SUM(double2) AS tracks_rendered
+FROM <DATASET_NAME>
+WHERE blob1 = 'widget_render'
+  AND timestamp >= NOW() - INTERVAL '30' DAY;
+```
+
+The event data is eventually consistent. Edge caching can serve a README image without invoking the Worker, so Analytics Engine counts Worker executions; Cloudflare’s built-in request metrics are the source of truth for total edge requests.
+
 The project is MIT licensed. It is not affiliated with ListenBrainz or MusicBrainz.

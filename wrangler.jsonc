@@ -3,10 +3,18 @@
   "name": "music-widget",
   "main": "src/index.ts",
   "compatibility_date": "2025-03-01",
+  "observability": {
+    "enabled": true
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
   },
+  "analytics_engine_datasets": [
+    {
+      "binding": "USAGE_ANALYTICS"
+    }
+  ],
   "vars": {
     "UPSTREAM_CACHE_SECONDS": "60",
     "ART_CACHE_SECONDS": "86400"

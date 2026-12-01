@@ -24,6 +24,7 @@ export interface Provider {
 
 export interface Env {
   ASSETS?: Fetcher;
+  USAGE_ANALYTICS?: AnalyticsEngineDataset;
   LISTENBRAINZ_API_KEY?: string;
   UPSTREAM_CACHE_SECONDS?: string;
   ART_CACHE_SECONDS?: string;

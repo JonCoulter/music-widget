@@ -4,9 +4,10 @@ import { parseOptions } from "./options";
 import { getWidgetContent } from "./providers";
 import { renderCard, renderError } from "./render";
 import type { Env } from "./types";
+import { recordUsage } from "./usage";
 
 const app = new Hono<{ Bindings: Env }>();
-const cache = new Map<string, { expires: number; value: string }>();
+const cache = new Map<string, { expires: number; value: string; trackCount: number }>();
 
 function cacheSeconds(env: Env): number {
   const parsed = Number.parseInt(env.UPSTREAM_CACHE_SECONDS ?? "60", 10);
@@ -21,12 +22,22 @@ app.get("/api/health", (context) => context.json({
 }));
 
 app.get("/svg", async (context) => {
+  const startedAt = Date.now();
   const options = parseOptions(new URL(context.req.url));
   if (!options.user) return context.body(renderError("Add ?user=your-username", options.width), 400, { "Content-Type": "image/svg+xml" });
 
   const key = new URL(context.req.url).pathname + new URL(context.req.url).search;
   const cached = cache.get(key);
   if (cached && cached.expires > Date.now()) {
+    recordUsage(context.env, {
+      user: options.user,
+      mode: options.mode,
+      range: options.range,
+      outcome: "success",
+      cache: "hit",
+      latencyMs: Date.now() - startedAt,
+      trackCount: cached.trackCount
+    });
     return context.body(cached.value, 200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   }
 
@@ -40,9 +51,32 @@ app.get("/svg", async (context) => {
       if (track.imageUrl) artwork.set(track.imageUrl, await inlineArtwork(track.imageUrl, fetch));
     }));
     const svg = renderCard(options, result.tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined);
-    cache.set(key, { value: svg, expires: Date.now() + cacheSeconds(context.env) * 1000 });
+    cache.set(key, {
+      value: svg,
+      expires: Date.now() + cacheSeconds(context.env) * 1000,
+      trackCount: result.tracks.length
+    });
+    recordUsage(context.env, {
+      user: options.user,
+      mode: options.mode,
+      range: options.range,
+      outcome: "success",
+      cache: "miss",
+      latencyMs: Date.now() - startedAt,
+      trackCount: result.tracks.length
+    });
     return context.body(svg, 200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=60, stale-while-revalidate=300" });
   } catch (error) {
+    recordUsage(context.env, {
+      user: options.user,
+      mode: options.mode,
+      range: options.range,
+      outcome: "error",
+      cache: "miss",
+      latencyMs: Date.now() - startedAt,
+      trackCount: 0,
+      errorCode: "content_unavailable"
+    });
     const svg = renderError(error instanceof Error ? error.message : "Music service unavailable", options.width);
     return context.body(svg, 200, { "Content-Type": "image/svg+xml", "Cache-Control": "no-store" });
   }
