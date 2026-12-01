@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getRecent } from "../src/providers";
+import { getRecent, getWidgetContent } from "../src/providers";
 import type { Env } from "../src/types";
 
 function response(body: unknown): Response {
@@ -17,5 +17,20 @@ describe("ListenBrainz provider", () => {
     const result = await getRecent("joncoulter", 5, { fetch: fetcher as typeof fetch, env });
     expect(result.provider).toBe("listenbrainz");
     expect(result.tracks[0].title).toBe("Song");
+  });
+
+  it("normalizes a now-playing listen", async () => {
+    const fetcher = async () => response({
+      payload: {
+        playing_now: true,
+        listens: [{ playing_now: true, track_metadata: { track_name: "Live Song", artist_name: "Artist" } }]
+      }
+    });
+    const result = await getWidgetContent("joncoulter", "now", "all", 5, {
+      fetch: fetcher as typeof fetch,
+      env: {}
+    });
+    expect(result.tracks[0].nowPlaying).toBe(true);
+    expect(result.tracks[0].title).toBe("Live Song");
   });
 });

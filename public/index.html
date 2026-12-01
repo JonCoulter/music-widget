@@ -54,6 +54,27 @@
           <input id="user" value="joncoulter" autocomplete="off">
         </label>
         <div class="section-title">Content</div>
+        <label>Content type
+          <select id="mode">
+            <option value="smart">Smart mix</option>
+            <option value="now">Now playing</option>
+            <option value="recent">Most recent</option>
+            <option value="history">Listening history</option>
+            <option value="top">Top track</option>
+            <option value="obsession">Most played this week</option>
+            <option value="list">Top tracks list</option>
+          </select>
+        </label>
+        <label>Time range
+          <select id="range">
+            <option value="all">All time</option>
+            <option value="7day">7 days</option>
+            <option value="1month">1 month</option>
+            <option value="3month">3 months</option>
+            <option value="6month">6 months</option>
+            <option value="12month">12 months</option>
+          </select>
+        </label>
         <label><span class="range-row"><span>Tracks</span><output id="limit-value">5</output></span>
           <input id="limit" type="range" min="1" max="10" value="5">
         </label>
@@ -89,10 +110,12 @@
   </main>
   <script>
     const $ = id => document.getElementById(id);
-    const fields = ["user", "limit", "theme", "accent", "width", "header", "art"];
+    const fields = ["user", "mode", "range", "limit", "theme", "accent", "width", "header", "art"];
     function update() {
       const params = new URLSearchParams();
       params.set("user", $("user").value.trim());
+      params.set("mode", $("mode").value);
+      params.set("range", $("range").value);
       params.set("limit", $("limit").value);
       params.set("theme", $("theme").value);
       params.set("accent", $("accent").value.replace("#", ""));

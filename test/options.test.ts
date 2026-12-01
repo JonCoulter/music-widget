@@ -12,4 +12,10 @@ describe("parseOptions", () => {
     const options = parseOptions(new URL("https://example.test/svg?accent=22cc88"));
     expect(options.accent).toBe("#22cc88");
   });
+
+  it("accepts scrobcrd-style content modes and ranges", () => {
+    const options = parseOptions(new URL("https://example.test/svg?mode=list&range=3month"));
+    expect(options.mode).toBe("list");
+    expect(options.range).toBe("3month");
+  });
 });

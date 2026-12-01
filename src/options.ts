@@ -1,5 +1,7 @@
 export interface Options {
   user: string;
+  mode: "smart" | "obsession" | "top" | "recent" | "now" | "list" | "history";
+  range: "all" | "7day" | "1month" | "3month" | "6month" | "12month";
   limit: number;
   width: number;
   theme: "dark" | "light" | "midnight";
@@ -10,6 +12,8 @@ export interface Options {
 }
 
 const themes = ["dark", "light", "midnight"] as const;
+const modes: Options["mode"][] = ["smart", "obsession", "top", "recent", "now", "list", "history"];
+const ranges: Options["range"][] = ["all", "7day", "1month", "3month", "6month", "12month"];
 
 function stringParam(value: string | null): string | undefined {
   return value && value.length <= 120 ? value : undefined;
@@ -25,6 +29,12 @@ function hexParam(value: string | null, fallback: string): string {
 }
 
 export function parseOptions(url: URL): Options {
+  const mode = modes.includes(url.searchParams.get("mode") as Options["mode"])
+    ? (url.searchParams.get("mode") as Options["mode"])
+    : "smart";
+  const range = ranges.includes(url.searchParams.get("range") as Options["range"])
+    ? (url.searchParams.get("range") as Options["range"])
+    : "all";
   const theme = themes.includes(url.searchParams.get("theme") as Options["theme"])
     ? (url.searchParams.get("theme") as Options["theme"])
     : "dark";
@@ -33,6 +43,8 @@ export function parseOptions(url: URL): Options {
 
   return {
     user: stringParam(url.searchParams.get("user")) ?? "",
+    mode,
+    range,
     limit,
     width,
     theme,

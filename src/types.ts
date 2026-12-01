@@ -7,6 +7,8 @@ export interface Track {
   playedAt?: number;
   nowPlaying: boolean;
   loved?: boolean;
+  rank?: number;
+  playCount?: number;
 }
 
 export interface ProviderContext {

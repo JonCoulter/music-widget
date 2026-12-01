@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { inlineArtwork } from "./artwork";
 import { parseOptions } from "./options";
-import { getRecent } from "./providers";
+import { getWidgetContent } from "./providers";
 import { renderCard, renderError } from "./render";
 import type { Env } from "./types";
 
@@ -31,7 +31,7 @@ app.get("/svg", async (context) => {
   }
 
   try {
-    const result = await getRecent(options.user, options.limit, {
+    const result = await getWidgetContent(options.user, options.mode, options.range, options.limit, {
       fetch: (input, init) => fetch(input, init),
       env: context.env
     });

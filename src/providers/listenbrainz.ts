@@ -24,11 +24,36 @@ function mapListen(listen: any): Track {
   };
 }
 
+function mapRecording(recording: any, index: number): Track {
+  const recordingMbid = text(recording.recording_mbid);
+  const releaseMbid = text(recording.release_mbid || recording.caa_release_mbid);
+  return {
+    title: text(recording.track_name) || "Unknown track",
+    artist: text(recording.artist_name) || "Unknown artist",
+    album: text(recording.release_name),
+    imageUrl: releaseMbid ? `https://coverartarchive.org/release/${releaseMbid}/front-250` : undefined,
+    url: recordingMbid ? `https://musicbrainz.org/recording/${recordingMbid}` : undefined,
+    nowPlaying: false,
+    rank: index + 1,
+    playCount: Number.isFinite(recording.listen_count) ? recording.listen_count : undefined
+  };
+}
+
+const statsRanges: Record<string, string> = {
+  all: "all_time",
+  "7day": "week",
+  "1month": "month",
+  "3month": "quarter",
+  "6month": "half_yearly",
+  "12month": "year"
+};
+
 async function request(path: string, context: Parameters<Provider["recent"]>[2]): Promise<any> {
   const response = await context.fetch(`${API}${path}`, {
     headers: context.env.LISTENBRAINZ_API_KEY ? { Authorization: `Token ${context.env.LISTENBRAINZ_API_KEY}` } : {}
   });
   if (!response.ok) throw new Error(`ListenBrainz returned ${response.status}`);
+  if (response.status === 204) return {};
   return response.json();
 }
 
@@ -36,13 +61,39 @@ export const listenBrainzProvider: Provider = {
   name: "listenbrainz",
   available: () => true,
   async recent(user, limit, context) {
-    const [playing, history] = await Promise.all([
-      request(`/user/${encodeURIComponent(user)}/playing-now`, context),
-      request(`/user/${encodeURIComponent(user)}/listens?count=${limit}`, context)
-    ]);
-    const active = playing?.payload?.playing_now && playing?.payload?.track_metadata
-      ? [{ ...mapListen({ track_metadata: playing.payload.track_metadata }), nowPlaying: true }]
-      : [];
-    return [...active, ...(history?.payload?.listens ?? []).map(mapListen)].slice(0, limit);
+    return getContent(user, "history", "all", limit, context);
   }
 };
+
+export async function getContent(
+  user: string,
+  mode: "smart" | "obsession" | "top" | "recent" | "now" | "list" | "history",
+  range: string,
+  limit: number,
+  context: Parameters<Provider["recent"]>[2]
+): Promise<Track[]> {
+  const encodedUser = encodeURIComponent(user);
+  if (mode === "now") {
+    const data = await request(`/user/${encodedUser}/playing-now`, context);
+    const listen = data?.payload?.listens?.find((item: any) => item.playing_now);
+    return listen ? [{ ...mapListen(listen), nowPlaying: true }] : [];
+  }
+  if (mode === "recent" || mode === "history") {
+    const data = await request(`/user/${encodedUser}/listens?count=${mode === "recent" ? 1 : limit}`, context);
+    return (data?.payload?.listens ?? []).slice(0, limit).map(mapListen);
+  }
+
+  const statsRange = mode === "obsession" ? "week" : (statsRanges[range] ?? "all_time");
+  const count = mode === "top" || mode === "smart" ? 1 : limit;
+  let data = await request(`/stats/user/${encodedUser}/recordings?range=${statsRange}&count=${count}`, context);
+  let recordings = data?.payload?.recordings ?? [];
+  if (mode === "smart" && recordings.length === 0) {
+    data = await request(`/stats/user/${encodedUser}/recordings?range=all_time&count=1`, context);
+    recordings = data?.payload?.recordings ?? [];
+  }
+  if (mode === "list") return recordings.slice(0, limit).map(mapRecording);
+  if (mode === "smart" || mode === "obsession" || mode === "top") {
+    return recordings.slice(0, 1).map((recording: any, index: number) => mapRecording(recording, index));
+  }
+  return recordings.slice(0, limit).map(mapRecording);
+}
