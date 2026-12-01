@@ -91,7 +91,7 @@ app.get("/art", async (context) => {
 app.get("/svg", async (context) => {
   const startedAt = Date.now();
   const options = parseOptions(new URL(context.req.url));
-  if (!options.user) return context.body(renderError("Add ?user=your-username", options.width), 400, { "Content-Type": "image/svg+xml" });
+  if (!options.user) return context.body(renderError("Add ?user=your-username", options.width, options), 400, { "Content-Type": "image/svg+xml" });
 
   const key = new URL(context.req.url).pathname + new URL(context.req.url).search;
   const cached = cache.get(key);
@@ -206,7 +206,7 @@ app.get("/svg", async (context) => {
       trackCount: 0,
       errorCode: "content_unavailable"
     });
-    const svg = renderError(error instanceof Error ? error.message : "Music service unavailable", options.width);
+    const svg = renderError(error instanceof Error ? error.message : "Music service unavailable", options.width, options);
     return context.body(svg, 200, { "Content-Type": "image/svg+xml", "Cache-Control": "no-store" });
   }
 });

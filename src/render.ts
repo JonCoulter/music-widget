@@ -25,9 +25,14 @@ function relativeTime(timestamp?: number): string {
   return `${Math.floor(seconds / 31557600)}y ago`;
 }
 
-export function renderError(message: string, width = 520): string {
+export function renderError(message: string, width = 520, options?: Options): string {
   const safe = escapeXml(message);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="96" viewBox="0 0 ${width} 96" role="img" aria-label="${safe}"><rect width="100%" height="100%" rx="14" fill="#18181b"/><text x="24" y="42" fill="#fafafa" font-family="system-ui,sans-serif" font-size="16" font-weight="700">Music widget</text><text x="24" y="68" fill="#a1a1aa" font-family="system-ui,sans-serif" font-size="13">${safe}</text></svg>`;
+  const background = options?.background ?? "#18181b";
+  const textColor = options?.textColor ?? "#fafafa";
+  const metaColor = options?.metaColor ?? "#a1a1aa";
+  const radius = options?.radius ?? 10;
+  const title = options?.customTitle || "Music widget";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="96" viewBox="0 0 ${width} 96" role="img" aria-label="${safe}"><title>${escapeXml(title)}</title><rect x=".5" y=".5" width="${width - 1}" height="95" rx="${radius}" fill="${background}" stroke="${metaColor}" stroke-opacity=".28"/><text x="16" y="42" fill="${textColor}" font-family="system-ui,sans-serif" font-size="16" font-weight="700">${escapeXml(title)}</text><text x="16" y="68" fill="${metaColor}" font-family="system-ui,sans-serif" font-size="13">${safe}</text></svg>`;
 }
 
 function formatCount(value?: number): string {
