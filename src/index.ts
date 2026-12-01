@@ -39,7 +39,11 @@ app.get("/art", async (context) => {
   if (!source) return context.text("Missing artwork URL", 400);
   try {
     const parsed = new URL(source);
-    if (parsed.protocol !== "https:" || !["coverartarchive.org", "ia800000.us.archive.org"].includes(parsed.hostname)) {
+    const allowedHost = parsed.hostname === "coverartarchive.org"
+      || parsed.hostname === "archive.org"
+      || parsed.hostname.endsWith(".archive.org")
+      || parsed.hostname === "ia800000.us.archive.org";
+    if (parsed.protocol !== "https:" || !allowedHost) {
       return context.text("Artwork host is not allowed", 403);
     }
     const response = await fetch(parsed, {
@@ -47,7 +51,11 @@ app.get("/art", async (context) => {
       signal: AbortSignal.timeout(5000)
     });
     const finalUrl = response.url ? new URL(response.url) : parsed;
-    if (finalUrl.protocol !== "https:" || !["coverartarchive.org", "ia800000.us.archive.org"].includes(finalUrl.hostname)) {
+    const allowedFinalHost = finalUrl.hostname === "coverartarchive.org"
+      || finalUrl.hostname === "archive.org"
+      || finalUrl.hostname.endsWith(".archive.org")
+      || finalUrl.hostname === "ia800000.us.archive.org";
+    if (finalUrl.protocol !== "https:" || !allowedFinalHost) {
       return context.text("Artwork redirect is not allowed", 403);
     }
     const type = response.headers.get("content-type") ?? "";
@@ -143,15 +151,12 @@ app.get("/svg", async (context) => {
             break;
           }
           if (await artworkAvailable(candidate, (input, init) => fetch(input, init))) {
-            resolved = candidate;
+            const proxy = new URL("/art", context.req.url);
+            proxy.searchParams.set("url", candidate);
+            resolved = proxy.toString();
             verifiedArtwork.add(track.imageUrl);
             break;
           }
-        }
-        if (!resolved) {
-          const proxy = new URL("/art", context.req.url);
-          proxy.searchParams.set("url", candidates[0]);
-          resolved = proxy.toString();
         }
         artwork.set(track.imageUrl, resolved);
         if (!verifiedArtwork.has(track.imageUrl) && artwork.get(track.imageUrl)) {

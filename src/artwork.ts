@@ -3,12 +3,16 @@ const allowedHosts = new Set([
   "ia800000.us.archive.org"
 ]);
 
+function isAllowedHost(hostname: string): boolean {
+  return allowedHosts.has(hostname) || hostname === "archive.org" || hostname.endsWith(".archive.org");
+}
+
 async function fetchArtwork(url: string, fetcher: typeof fetch): Promise<Response | undefined> {
   const current = new URL(url);
-  if (current.protocol !== "https:" || !allowedHosts.has(current.hostname)) return undefined;
+  if (current.protocol !== "https:" || !isAllowedHost(current.hostname)) return undefined;
   const response = await fetcher(current, { redirect: "follow", signal: AbortSignal.timeout(2200) });
   const finalUrl = response.url ? new URL(response.url) : current;
-  if (finalUrl.protocol !== "https:" || !allowedHosts.has(finalUrl.hostname)) return undefined;
+  if (finalUrl.protocol !== "https:" || !isAllowedHost(finalUrl.hostname)) return undefined;
   return response;
 }
 
@@ -16,7 +20,7 @@ export async function inlineArtwork(url: string | undefined, fetcher: typeof fet
   if (!url) return undefined;
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== "https:" || !allowedHosts.has(parsed.hostname)) return undefined;
+    if (parsed.protocol !== "https:" || !isAllowedHost(parsed.hostname)) return undefined;
     const response = await fetchArtwork(parsed.toString(), fetcher);
     if (!response) return undefined;
     const type = response.headers.get("content-type") ?? "";
