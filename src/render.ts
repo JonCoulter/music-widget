@@ -7,6 +7,12 @@ function escapeXml(value: string): string {
   }[character] ?? character));
 }
 
+function truncate(value: string, maxCharacters: number): string {
+  const characters = Array.from(value);
+  if (characters.length <= maxCharacters) return value;
+  return `${characters.slice(0, Math.max(1, maxCharacters - 1)).join("")}…`;
+}
+
 function relativeTime(timestamp?: number): string {
   if (!timestamp) return "recently";
   const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
@@ -55,12 +61,13 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
   const rows = tracks.map((track, index) => {
     const y = headerHeight + index * rowHeight;
     const art = options.showArtwork ? artwork(track) : undefined;
-    const title = track.title;
-    const artist = track.artist;
+    const textX = options.showArtwork ? 60 : horizontalPadding;
+    const availableCharacters = Math.max(14, Math.floor((options.width - textX - (options.showTime ? 82 : 20)) / 7));
+    const title = truncate(track.title, availableCharacters);
+    const artist = truncate(track.artist, availableCharacters);
     const timestamp = track.nowPlaying ? "now playing" : relativeTime(track.playedAt);
     const stat = track.playCount ? ` · ${track.playCount} plays` : "";
     const rank = track.rank ? `${track.rank}. ` : "";
-    const textX = options.showArtwork ? 60 : horizontalPadding;
     const artworkY = y + (rowHeight - artworkSize) / 2;
     const artMarkup = !options.showArtwork
       ? ""
