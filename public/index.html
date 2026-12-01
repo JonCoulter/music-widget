@@ -290,12 +290,26 @@
       document.querySelectorAll(".format").forEach(item => item.classList.toggle("active", item === button));
       update();
     }));
+    async function copyText(value) {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+        return;
+      }
+      const fallback = document.createElement("textarea");
+      fallback.value = value;
+      fallback.style.position = "fixed";
+      fallback.style.opacity = "0";
+      document.body.appendChild(fallback);
+      fallback.select();
+      document.execCommand("copy");
+      fallback.remove();
+    }
     $("copy").addEventListener("click", async () => {
-      await navigator.clipboard.writeText($("output-code").textContent);
+      await copyText($("output-code").textContent);
       $("status").textContent = "Snippet copied to clipboard.";
     });
     $("copy-url").addEventListener("click", async () => {
-      await navigator.clipboard.writeText(buildUrl());
+      await copyText(buildUrl());
       $("status").textContent = "URL copied to clipboard.";
     });
     applyThemeDefaults();
