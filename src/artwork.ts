@@ -22,7 +22,7 @@ export async function inlineArtwork(url: string | undefined, fetcher: typeof fet
     const type = response.headers.get("content-type") ?? "";
     if (!response.ok || !type.startsWith("image/")) return undefined;
     const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.byteLength > 350_000) return undefined;
+    if (bytes.byteLength > 1_500_000) return undefined;
     let binary = "";
     for (const byte of bytes) binary += String.fromCharCode(byte);
     return `data:${type};base64,${btoa(binary)}`;
