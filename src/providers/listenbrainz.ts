@@ -64,7 +64,8 @@ async function request(path: string, context: Parameters<Provider["recent"]>[2])
   const retryable = new Set([429, 500, 502, 503, 504, 525]);
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const response = await context.fetch(`${API}${path}`, {
-      headers: context.env.LISTENBRAINZ_API_KEY ? { Authorization: `Token ${context.env.LISTENBRAINZ_API_KEY}` } : {}
+      headers: context.env.LISTENBRAINZ_API_KEY ? { Authorization: `Token ${context.env.LISTENBRAINZ_API_KEY}` } : {},
+      signal: AbortSignal.timeout(5000)
     });
     if (response.ok) {
       if (response.status === 204) return {};
@@ -90,10 +91,11 @@ export const listenBrainzProvider: Provider = {
 
 export async function getProfileStats(user: string, context: Parameters<Provider["recent"]>[2]): Promise<ProfileStats> {
   const encodedUser = encodeURIComponent(user);
+  const safeRequest = (path: string) => request(path, context).catch(() => ({}));
   const [listenCount, artists, recordings] = await Promise.all([
-    request(`/user/${encodedUser}/listen-count`, context),
-    request(`/stats/user/${encodedUser}/artists?range=all_time&count=1`, context),
-    request(`/stats/user/${encodedUser}/recordings?range=all_time&count=1`, context)
+    safeRequest(`/user/${encodedUser}/listen-count`),
+    safeRequest(`/stats/user/${encodedUser}/artists?range=all_time&count=1`),
+    safeRequest(`/stats/user/${encodedUser}/recordings?range=all_time&count=1`)
   ]);
   return {
     listens: Number(listenCount?.payload?.count ?? 0),

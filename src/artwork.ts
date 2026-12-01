@@ -8,7 +8,7 @@ export async function inlineArtwork(url: string | undefined, fetcher: typeof fet
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:" || !allowedHosts.has(parsed.hostname)) return undefined;
-    const response = await fetcher(parsed, { signal: AbortSignal.timeout(2200) });
+    const response = await fetcher(parsed, { redirect: "manual", signal: AbortSignal.timeout(2200) });
     const type = response.headers.get("content-type") ?? "";
     if (!response.ok || !type.startsWith("image/")) return undefined;
     const bytes = new Uint8Array(await response.arrayBuffer());
@@ -26,7 +26,7 @@ export async function artworkAvailable(url: string | undefined, fetcher: typeof 
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:" || !allowedHosts.has(parsed.hostname)) return false;
-    const response = await fetcher(parsed, { signal: AbortSignal.timeout(2200) });
+    const response = await fetcher(parsed, { redirect: "manual", signal: AbortSignal.timeout(2200) });
     return response.ok && (response.headers.get("content-type") ?? "").startsWith("image/");
   } catch {
     return false;

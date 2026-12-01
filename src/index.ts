@@ -14,6 +14,14 @@ const contentCache = new Map<string, {
 }>();
 type WidgetContent = Awaited<ReturnType<typeof getWidgetContent>>;
 
+function boundedSet<T>(map: Map<string, T>, key: string, value: T, maxEntries = 500): void {
+  if (!map.has(key) && map.size >= maxEntries) {
+    const oldest = map.keys().next().value;
+    if (oldest) map.delete(oldest);
+  }
+  map.set(key, value);
+}
+
 function cacheSeconds(env: Env): number {
   const parsed = Number.parseInt(env.UPSTREAM_CACHE_SECONDS ?? "60", 10);
   return Number.isFinite(parsed) ? Math.min(600, Math.max(10, parsed)) : 60;
@@ -63,7 +71,7 @@ app.get("/svg", async (context) => {
         const edgeContent = await edgeCache?.match(edgeContentKey);
         if (edgeContent) {
           result = await edgeContent.json<WidgetContent>();
-          contentCache.set(contentKey, {
+          boundedSet(contentCache, contentKey, {
             result,
             expires: Date.now() + cacheSeconds(context.env) * 1000
           });
@@ -77,7 +85,7 @@ app.get("/svg", async (context) => {
         fetch: (input, init) => fetch(input, init),
         env: context.env
       }, options.stats);
-      contentCache.set(contentKey, {
+      boundedSet(contentCache, contentKey, {
         result,
         expires: Date.now() + cacheSeconds(context.env) * 1000
       });
@@ -125,7 +133,7 @@ app.get("/svg", async (context) => {
       : result.tracks.slice(0, options.limit);
     if (!tracks.length) throw new Error("No tracks with available album art found");
     const svg = renderCard(options, tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, result.stats);
-    cache.set(key, {
+    boundedSet(cache, key, {
       value: svg,
       expires: Date.now() + cacheSeconds(context.env) * 1000,
       trackCount: tracks.length
