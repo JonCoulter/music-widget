@@ -337,7 +337,8 @@
       const validUser = username.length > 0 && username.length <= 120 && !/[\u0000-\u001f\u007f]/.test(username);
       const url = buildUrl();
       previewRetries = 0;
-      $("preview").src = url;
+      const previewUrl = `${url}&preview=${Date.now()}`;
+      $("preview").src = previewUrl;
       $("status").textContent = validUser ? "Loading preview…" : "Enter a valid ListenBrainz username to copy an embed.";
       const outputs = {
         markdown: `![Recently played](${url})`,
