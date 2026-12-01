@@ -10,7 +10,7 @@ After deploying the Worker, add this to a profile README:
 ![Recently played](https://YOUR-WORKER.workers.dev/svg?user=joncoulter)
 ```
 
-Content modes include `smart`, `now`, `recent`, `history`, `top`, `obsession`, and `list`. Top/list modes accept `range=all`, `7day`, `1month`, `3month`, `6month`, or `12month`.
+Content modes include `smart`, `now`, `history`, `obsession`, and `list`. Use `history` with `limit=1` for the most recent listen, or `list` with `limit=1` for the top track. List/stat modes accept `range=all`, `7day`, `1month`, `3month`, `6month`, or `12month`.
 
 Visual options include `width` (280-900), `radius` (0-40), `theme` (`auto`, `dark`, `legacy`, `light`, `nord`, `catppuccin`, `transparent`, `dracula`, `tokyonight`, `midnight`), `bg_color`, `text_color`, `artist_color`, `meta_color`, and `accent_color`. `auto` uses the viewer's `prefers-color-scheme` setting.
 
