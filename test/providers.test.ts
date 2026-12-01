@@ -49,4 +49,21 @@ describe("ListenBrainz provider", () => {
     });
     expect(result.tracks[0].title).toBe("Recent Song");
   });
+
+  it("removes adjacent duplicate history listens", async () => {
+    const fetcher = async () => response({
+      payload: {
+        listens: [
+          { track_metadata: { track_name: "Repeat", artist_name: "Artist" } },
+          { track_metadata: { track_name: "Repeat", artist_name: "Artist" } },
+          { track_metadata: { track_name: "Next", artist_name: "Artist" } }
+        ]
+      }
+    });
+    const result = await getWidgetContent("joncoulter", "history", "all", 5, {
+      fetch: fetcher as typeof fetch,
+      env: {}
+    });
+    expect(result.tracks.map((track) => track.title)).toEqual(["Repeat", "Next"]);
+  });
 });

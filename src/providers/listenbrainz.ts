@@ -6,18 +6,25 @@ function text(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
+function coverArtUrl(mapping: any): string | undefined {
+  const caaRelease = text(mapping?.caa_release_mbid);
+  const caaId = text(mapping?.caa_id);
+  if (caaRelease && caaId) return `https://coverartarchive.org/release/${caaRelease}/${caaId}-500.jpg`;
+  const releaseMbid = text(mapping?.release_mbid || mapping?.releaseMbid);
+  return releaseMbid ? `https://coverartarchive.org/release/${releaseMbid}/front-250` : undefined;
+}
+
 function mapListen(listen: any): Track {
   const metadata = listen.track_metadata ?? {};
   const additional = metadata.additional_info ?? {};
   const release = text(metadata.release_name);
   const mapping = metadata.mbid_mapping ?? {};
   const mbid = text(additional.recording_mbid || mapping.recording_mbid);
-  const releaseMbid = text(additional.release_mbid || mapping.release_mbid || mapping.caa_release_mbid);
   return {
     title: text(metadata.track_name) || "Unknown track",
     artist: text(metadata.artist_name) || "Unknown artist",
     album: release,
-    imageUrl: releaseMbid ? `https://coverartarchive.org/release/${releaseMbid}/front-250` : undefined,
+    imageUrl: coverArtUrl(mapping) ?? coverArtUrl(additional),
     url: mbid ? `https://musicbrainz.org/recording/${mbid}` : undefined,
     playedAt: Number.isFinite(listen.listened_at) ? listen.listened_at * 1000 : undefined,
     nowPlaying: false
@@ -26,12 +33,11 @@ function mapListen(listen: any): Track {
 
 function mapRecording(recording: any, index: number): Track {
   const recordingMbid = text(recording.recording_mbid);
-  const releaseMbid = text(recording.release_mbid || recording.caa_release_mbid);
   return {
     title: text(recording.track_name) || "Unknown track",
     artist: text(recording.artist_name) || "Unknown artist",
     album: text(recording.release_name),
-    imageUrl: releaseMbid ? `https://coverartarchive.org/release/${releaseMbid}/front-250` : undefined,
+    imageUrl: coverArtUrl(recording),
     url: recordingMbid ? `https://musicbrainz.org/recording/${recordingMbid}` : undefined,
     nowPlaying: false,
     rank: index + 1,
@@ -104,8 +110,12 @@ export async function getContent(
     return listen ? [{ ...mapListen(listen), nowPlaying: true }] : [];
   }
   if (mode === "recent" || mode === "history") {
-    const data = await request(`/user/${encodedUser}/listens?count=${mode === "recent" ? 1 : limit}`, context);
-    return (data?.payload?.listens ?? []).slice(0, limit).map(mapListen);
+    const count = mode === "recent" ? 1 : Math.min(10, limit * 2);
+    const data = await request(`/user/${encodedUser}/listens?count=${count}`, context);
+    const tracks = (data?.payload?.listens ?? []).map(mapListen);
+    return tracks.filter((track: Track, index: number) => index === 0
+      || track.title !== tracks[index - 1].title
+      || track.artist !== tracks[index - 1].artist).slice(0, limit);
   }
 
   const statsRange = mode === "obsession" ? "week" : (statsRanges[range] ?? "all_time");
