@@ -44,7 +44,7 @@ function hexParam(value: string | null, fallback: string): string {
 export function parseOptions(url: URL): Options {
   const mode = modes.includes(url.searchParams.get("mode") as Options["mode"])
     ? (url.searchParams.get("mode") as Options["mode"])
-    : "smart";
+    : "history";
   const range = ranges.includes(url.searchParams.get("range") as Options["range"])
     ? (url.searchParams.get("range") as Options["range"])
     : "all";
