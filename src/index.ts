@@ -181,7 +181,7 @@ app.get("/svg", async (context) => {
       if (cachedStats && cachedStats.expires > Date.now()) {
         widgetStats = cachedStats.stats;
       } else {
-        widgetStats = {};
+        widgetStats = { loaded: false };
         context.executionCtx.waitUntil(getProfileStats(options.user, {
           fetch: (input, init) => fetch(input, init),
           env: context.env
@@ -190,8 +190,7 @@ app.get("/svg", async (context) => {
         }).catch(() => undefined));
       }
     }
-    const statsReady = options.stats === "off"
-      || Boolean(widgetStats && (widgetStats.listens !== undefined || widgetStats.artists !== undefined || widgetStats.tracks !== undefined));
+    const statsReady = options.stats === "off" || widgetStats?.loaded === true;
     phase = "artwork";
     const artwork = new Map<string, string | undefined>();
     const resolveTrackArtwork = async (track: typeof result.tracks[number]) => {

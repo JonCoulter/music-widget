@@ -99,6 +99,7 @@ export async function getProfileStats(user: string, context: Parameters<Provider
   ]);
   const listenTotal = listenCount?.payload?.count;
   return {
+    loaded: true,
     listens: typeof listenTotal === "number" ? listenTotal : undefined,
     artists: Number.isFinite(artists?.payload?.total_artist_count) ? artists.payload.total_artist_count : undefined,
     tracks: Number.isFinite(recordings?.payload?.total_recording_count) ? recordings.payload.total_recording_count : undefined
