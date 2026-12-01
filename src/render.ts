@@ -51,12 +51,15 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
       ? `<image href="${art}" x="20" y="${y + 8}" width="48" height="48" preserveAspectRatio="xMidYMid slice"/>`
       : `<rect x="20" y="${y + 8}" width="48" height="48" rx="8" fill="${options.accent}"/><text x="44" y="${y + 39}" text-anchor="middle" fill="${options.background === "transparent" ? options.textColor : options.background}" font-size="22">♫</text>`;
     const indicator = track.nowPlaying ? ` <tspan fill="${options.nowColor}">●</tspan>` : "";
-    const metadata = [artist, options.showTime ? timestamp : "", stat.replace(/^ · /, "")].filter(Boolean).join(" · ");
+    const metadata = [artist, stat.replace(/^ · /, "")].filter(Boolean).join(" · ");
+    const timeMarkup = options.showTime
+      ? `<text x="${options.width - 20}" y="${y + 47}" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(timestamp)}</text>`
+      : "";
     const titleMarkup = track.url && /^https:\/\/(?:musicbrainz\.org|listenbrainz\.org)\//.test(track.url)
       ? `<a href="${escapeXml(track.url)}"><text x="82" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text></a>`
       : `<text x="82" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text>`;
     const tooltip = escapeXml([track.title, track.artist, track.album].filter(Boolean).join(" · "));
-    return `<g><title>${tooltip}</title>${artMarkup}${titleMarkup}<text x="82" y="${y + 47}" fill="${options.artistColor}" font-family="system-ui,sans-serif" font-size="12">${escapeXml(metadata)}</text><line x1="20" y1="${y + 67}" x2="${options.width - 20}" y2="${y + 67}" stroke="${options.metaColor}" stroke-opacity=".2"/></g>`;
+    return `<g><title>${tooltip}</title>${artMarkup}${titleMarkup}<text x="82" y="${y + 47}" fill="${options.artistColor}" font-family="system-ui,sans-serif" font-size="12">${escapeXml(metadata)}</text>${timeMarkup}<line x1="20" y1="${y + 67}" x2="${options.width - 20}" y2="${y + 67}" stroke="${options.metaColor}" stroke-opacity=".2"/></g>`;
   }).join("");
   const profile = options.showUsername && (options.profile === "footer-left" || options.profile === "footer-right")
     ? `<text x="${options.profile === "footer-left" ? 20 : options.width - 20}" y="${height - 12}" text-anchor="${options.profile === "footer-left" ? "start" : "end"}" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">@${escapeXml(options.user)}</text>`
