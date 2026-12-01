@@ -152,6 +152,7 @@ app.get("/svg", async (context) => {
           }
           if (await artworkAvailable(candidate, (input, init) => fetch(input, init))) {
             const proxy = new URL("/art", context.req.url);
+            proxy.searchParams.set("v", "2");
             proxy.searchParams.set("url", candidate);
             resolved = proxy.toString();
             verifiedArtwork.add(track.imageUrl);
