@@ -224,6 +224,36 @@
       setColor("now-color", "now-hex", values[4]);
     }
 
+    function hydrateFromQuery() {
+      const query = new URLSearchParams(location.search);
+      const textFields = {
+        user: "user", title: "title", mode: "mode", range: "range",
+        theme: "theme", profile: "profile", stats: "stats", radius: "radius", width: "width"
+      };
+      Object.entries(textFields).forEach(([key, id]) => {
+        if (query.has(key)) $(id).value = query.get(key);
+      });
+      const checks = {
+        header: "header", art: "art", "require-art": "art_required",
+        time: "time", username: "username", picture: "picture"
+      };
+      Object.entries(checks).forEach(([id, key]) => {
+        if (query.has(key)) $(id).checked = !["0", "false", "no", "off"].includes(query.get(key).toLowerCase());
+      });
+      const colors = [
+        ["background", "background-hex", "bg_color"],
+        ["text-color", "text-hex", "text_color"],
+        ["artist-color", "artist-hex", "artist_color"],
+        ["meta-color", "meta-hex", "meta_color"],
+        ["accent", "accent-hex", "accent_color"],
+        ["now-color", "now-hex", "now_color"]
+      ];
+      colors.forEach(([inputId, hexId, key]) => {
+        if (query.has(key)) setColor(inputId, hexId, query.get(key));
+      });
+      if (query.has("bg_color")) $("background-default").checked = false;
+    }
+
     function buildUrl(themeOverride) {
       const params = new URLSearchParams();
       params.set("user", $("user").value.trim());
@@ -318,6 +348,7 @@
       $("status").textContent = "URL copied to clipboard.";
     });
     applyThemeDefaults();
+    hydrateFromQuery();
     update();
   </script>
 </body>
