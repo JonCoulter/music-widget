@@ -9,7 +9,7 @@ Open the [widget builder](https://music-widget.joncoulter.workers.dev/) to custo
 You can also use the endpoint directly:
 
 ```md
-![Recently played](https://music-widget.joncoulter.workers.dev/svg?user=joncoulter)
+![Recently played](https://music-widget.joncoulter.workers.dev/svg?user=joncoulter&v=2)
 ```
 
 The default card shows listening history. The builder also supports a custom card title. Other modes include now playing, smart mix, weekly favorites, top tracks, themes, profile stats, artwork filtering, timestamps, colors, layout, and light/dark auto mode.
