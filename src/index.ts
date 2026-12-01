@@ -190,6 +190,8 @@ app.get("/svg", async (context) => {
         }).catch(() => undefined));
       }
     }
+    const statsReady = options.stats === "off"
+      || Boolean(widgetStats && (widgetStats.listens !== undefined || widgetStats.artists !== undefined || widgetStats.tracks !== undefined));
     phase = "artwork";
     const artwork = new Map<string, string | undefined>();
     const resolveTrackArtwork = async (track: typeof result.tracks[number]) => {
@@ -219,11 +221,13 @@ app.get("/svg", async (context) => {
     if (!tracks.length) throw new Error("No tracks with available album art found");
     phase = "render";
     const svg = renderCard(options, tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, widgetStats);
-    boundedSet(cache, key, {
-      value: svg,
-      expires: Date.now() + cacheSeconds(context.env) * 1000,
-      trackCount: tracks.length
-    });
+    if (statsReady) {
+      boundedSet(cache, key, {
+        value: svg,
+        expires: Date.now() + cacheSeconds(context.env) * 1000,
+        trackCount: tracks.length
+      });
+    }
     recordUsage(context.env, {
       user: options.user,
       mode: options.mode,
@@ -235,7 +239,12 @@ app.get("/svg", async (context) => {
       latencyMs: Date.now() - startedAt,
       trackCount: tracks.length
     });
-    return svgResponse(context, svg, "public, max-age=60, stale-while-revalidate=300", requestId);
+    return svgResponse(
+      context,
+      svg,
+      statsReady ? "public, max-age=60, stale-while-revalidate=300" : "no-store",
+      requestId
+    );
   } catch (error) {
     recordUsage(context.env, {
       user: options.user,

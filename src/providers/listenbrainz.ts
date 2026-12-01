@@ -97,8 +97,9 @@ export async function getProfileStats(user: string, context: Parameters<Provider
     safeRequest(`/stats/user/${encodedUser}/artists?range=all_time&count=1`),
     safeRequest(`/stats/user/${encodedUser}/recordings?range=all_time&count=1`)
   ]);
+  const listenTotal = listenCount?.payload?.count;
   return {
-    listens: Number(listenCount?.payload?.count ?? 0),
+    listens: typeof listenTotal === "number" ? listenTotal : undefined,
     artists: Number.isFinite(artists?.payload?.total_artist_count) ? artists.payload.total_artist_count : undefined,
     tracks: Number.isFinite(recordings?.payload?.total_recording_count) ? recordings.payload.total_recording_count : undefined
   };
