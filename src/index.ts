@@ -13,6 +13,7 @@ const contentCache = new Map<string, {
   result: Awaited<ReturnType<typeof getWidgetContent>>;
 }>();
 const contentInflight = new Map<string, Promise<Awaited<ReturnType<typeof getWidgetContent>>>>();
+type WidgetContent = Awaited<ReturnType<typeof getWidgetContent>>;
 
 function cacheSeconds(env: Env): number {
   const parsed = Number.parseInt(env.UPSTREAM_CACHE_SECONDS ?? "60", 10);
@@ -50,23 +51,55 @@ app.get("/svg", async (context) => {
     const contentKey = `${options.user.toLowerCase()}|${options.mode}|${options.range}|${options.limit}`;
     const contentCached = contentCache.get(contentKey);
     let result = contentCached && contentCached.expires > Date.now() ? contentCached.result : undefined;
+    const edgeContentKey = new Request(`${new URL(context.req.url).origin}/__music-content/${encodeURIComponent(contentKey)}`);
+    let edgeCache: Cache | undefined;
+    try {
+      edgeCache = await caches.open("music-widget-content");
+    } catch {
+      // The isolate cache remains available in local development.
+    }
+    if (!result) {
+      try {
+        const edgeContent = await edgeCache?.match(edgeContentKey);
+        if (edgeContent) {
+          result = await edgeContent.json<WidgetContent>();
+          contentCache.set(contentKey, {
+            result,
+            expires: Date.now() + cacheSeconds(context.env) * 1000
+          });
+        }
+      } catch {
+        // Continue to the upstream request if the edge cache is unavailable.
+      }
+    }
     if (!result) {
       let pending = contentInflight.get(contentKey);
       if (!pending) {
         pending = getWidgetContent(options.user, options.mode, options.range, options.limit, {
           fetch: (input, init) => fetch(input, init),
           env: context.env
-        }).then((freshResult) => {
+        }).then(async (freshResult) => {
           contentCache.set(contentKey, {
             result: freshResult,
             expires: Date.now() + cacheSeconds(context.env) * 1000
           });
+          try {
+            await edgeCache?.put(edgeContentKey, new Response(JSON.stringify(freshResult), {
+              headers: {
+                "Content-Type": "application/json",
+                "Cache-Control": `public, max-age=${cacheSeconds(context.env)}`
+              }
+            }));
+          } catch {
+            // The isolate cache still protects subsequent requests locally.
+          }
           return freshResult;
         }).finally(() => contentInflight.delete(contentKey));
         contentInflight.set(contentKey, pending);
       }
       result = await pending;
     }
+    if (!result) throw new Error("Content unavailable");
     const artwork = new Map<string, string | undefined>();
     await Promise.all(result.tracks.map(async (track) => {
       if (track.imageUrl) artwork.set(track.imageUrl, await inlineArtwork(track.imageUrl, fetch));
