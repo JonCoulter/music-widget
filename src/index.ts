@@ -15,6 +15,7 @@ const contentCache = new Map<string, {
   result: Awaited<ReturnType<typeof getWidgetContent>>;
 }>();
 const statsCache = new Map<string, { expires: number; stats: Awaited<ReturnType<typeof getProfileStats>> }>();
+const PROFILE_STATS_CACHE_SECONDS = 7 * 24 * 60 * 60;
 type WidgetContent = Awaited<ReturnType<typeof getWidgetContent>>;
 
 function boundedSet<T>(map: Map<string, T>, key: string, value: T, maxEntries = 500): void {
@@ -192,7 +193,7 @@ app.get("/svg", async (context) => {
             || cachedStats?.stats.artists !== undefined
             || cachedStats?.stats.tracks !== undefined;
           if (hasData || !previousHasData) {
-            boundedSet(statsCache, statsKey, { stats, expires: Date.now() + 15 * 60 * 1000 });
+            boundedSet(statsCache, statsKey, { stats, expires: Date.now() + PROFILE_STATS_CACHE_SECONDS * 1000 });
           }
         }).catch(() => undefined));
       }
