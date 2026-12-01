@@ -8,7 +8,7 @@ import type { Env } from "./types";
 import { recordUsage } from "./usage";
 
 const app = new Hono<{ Bindings: Env }>();
-const cache = new Map<string, { expires: number; value: string; trackCount: number }>();
+const cache = new Map<string, { expires: number; value: string; trackCount: number; statsReady: boolean }>();
 const artworkCache = new Map<string, { expires: number; value?: string }>();
 const contentCache = new Map<string, {
   expires: number;
@@ -113,7 +113,7 @@ app.get("/svg", async (context) => {
 
   const key = new URL(context.req.url).pathname + new URL(context.req.url).search;
   const cached = cache.get(key);
-  if (cached && cached.expires > Date.now()) {
+  if (cached && cached.expires > Date.now() && (options.stats === "off" || cached.statsReady)) {
     recordUsage(context.env, {
       user: options.user,
       mode: options.mode,
@@ -258,7 +258,8 @@ app.get("/svg", async (context) => {
       boundedSet(cache, key, {
         value: svg,
         expires: Date.now() + cacheSeconds(context.env) * 1000,
-        trackCount: tracks.length
+      trackCount: tracks.length,
+      statsReady
       });
     }
     recordUsage(context.env, {
