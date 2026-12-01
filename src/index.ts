@@ -92,19 +92,23 @@ app.get("/svg", async (context) => {
     }
     if (!result) throw new Error("Content unavailable");
     const artwork = new Map<string, string | undefined>();
+    const verifiedArtwork = new Set<string>();
     await Promise.all(result.tracks.map(async (track) => {
       const candidates = track.imageUrls?.length ? track.imageUrls : track.imageUrl ? [track.imageUrl] : [];
       if (track.imageUrl && candidates.length) {
         let resolved: string | undefined;
         for (const candidate of candidates) {
           resolved = await inlineArtwork(candidate, (input, init) => fetch(input, init));
-          if (resolved) break;
+          if (resolved) {
+            verifiedArtwork.add(track.imageUrl);
+            break;
+          }
         }
         artwork.set(track.imageUrl, resolved ?? candidates[0]);
       }
     }));
     const tracks = options.requireArtwork
-      ? result.tracks.filter((track) => track.imageUrl && artwork.get(track.imageUrl)).slice(0, options.limit)
+      ? result.tracks.filter((track) => track.imageUrl && verifiedArtwork.has(track.imageUrl)).slice(0, options.limit)
       : result.tracks.slice(0, options.limit);
     if (!tracks.length) throw new Error("No tracks with available album art found");
     const svg = renderCard(options, tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, result.stats);
