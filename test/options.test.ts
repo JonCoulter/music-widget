@@ -18,4 +18,8 @@ describe("parseOptions", () => {
     expect(options.mode).toBe("list");
     expect(options.range).toBe("3month");
   });
+
+  it("accepts automatic system theme", () => {
+    expect(parseOptions(new URL("https://example.test/svg?theme=auto")).theme).toBe("auto");
+  });
 });

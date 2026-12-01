@@ -4,7 +4,7 @@ export interface Options {
   range: "all" | "7day" | "1month" | "3month" | "6month" | "12month";
   limit: number;
   width: number;
-  theme: "dark" | "legacy" | "light" | "nord" | "catppuccin" | "transparent" | "dracula" | "tokyonight" | "midnight";
+  theme: "auto" | "dark" | "legacy" | "light" | "nord" | "catppuccin" | "transparent" | "dracula" | "tokyonight" | "midnight";
   background: string;
   textColor: string;
   artistColor: string;
@@ -19,7 +19,7 @@ export interface Options {
   footer: "off" | "wave";
 }
 
-const themes = ["dark", "legacy", "light", "nord", "catppuccin", "transparent", "dracula", "tokyonight", "midnight"] as const;
+const themes = ["auto", "dark", "legacy", "light", "nord", "catppuccin", "transparent", "dracula", "tokyonight", "midnight"] as const;
 const modes: Options["mode"][] = ["smart", "obsession", "top", "recent", "now", "list", "history"];
 const ranges: Options["range"][] = ["all", "7day", "1month", "3month", "6month", "12month"];
 
@@ -52,6 +52,7 @@ export function parseOptions(url: URL): Options {
   const width = Math.min(900, Math.max(280, Number.parseInt(url.searchParams.get("width") ?? "520", 10) || 520));
   const radius = Math.min(40, Math.max(0, Number.parseInt(url.searchParams.get("radius") ?? "14", 10) || 0));
   const palettes: Record<Options["theme"], { background: string; text: string; artist: string; meta: string; accent: string }> = {
+    auto: { background: "var(--widget-bg)", text: "var(--widget-text)", artist: "var(--widget-artist)", meta: "var(--widget-meta)", accent: "var(--widget-accent)" },
     dark: { background: "#151b23", text: "#f1f5f9", artist: "#cbd5e1", meta: "#94a3b8", accent: "#60a5fa" },
     legacy: { background: "#212121", text: "#f5f5f5", artist: "#d4d4d4", meta: "#a3a3a3", accent: "#d51007" },
     light: { background: "#ffffff", text: "#18181b", artist: "#52525b", meta: "#71717a", accent: "#7c3aed" },
