@@ -98,10 +98,11 @@
           </select>
         </label>
         <label>Accent color
-          <input id="accent" type="text" value="#a78bfa" pattern="#?[0-9a-fA-F]{3,8}">
+          <input id="accent" type="color" value="#a78bfa">
         </label>
         <label>Background color
-          <input id="background" type="text" placeholder="Theme default" pattern="#?[0-9a-fA-F]{3,8}">
+          <input id="background" type="color" value="#151b23">
+          <span class="check"><input id="background-default" type="checkbox" checked> Use theme default</span>
         </label>
         <label>Profile placement
           <select id="profile">
@@ -146,7 +147,7 @@
   </main>
   <script>
     const $ = id => document.getElementById(id);
-    const fields = ["user", "mode", "range", "limit", "theme", "accent", "background", "profile", "footer", "radius", "width", "header", "art", "time", "username"];
+    const fields = ["user", "mode", "range", "limit", "theme", "accent", "background", "background-default", "profile", "footer", "radius", "width", "header", "art", "time", "username"];
     let updateTimer;
     function update() {
       const params = new URLSearchParams();
@@ -155,8 +156,8 @@
       params.set("range", $("range").value);
       params.set("limit", $("limit").value);
       params.set("theme", $("theme").value);
-      if ($("accent").value) params.set("accent_color", $("accent").value.replace("#", ""));
-      if ($("background").value) params.set("bg_color", $("background").value.replace("#", ""));
+      params.set("accent_color", $("accent").value.replace("#", ""));
+      if (!$("background-default").checked) params.set("bg_color", $("background").value.replace("#", ""));
       params.set("profile", $("profile").value);
       params.set("footer", $("footer").value);
       params.set("radius", $("radius").value);
@@ -176,6 +177,7 @@
       $("limit-value").textContent = $("limit").value;
       $("radius-value").textContent = `${$("radius").value}px`;
       $("width-value").textContent = `${$("width").value}px`;
+      $("background").disabled = $("background-default").checked;
       $("status").textContent = "";
     }
     function scheduleUpdate() {
