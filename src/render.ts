@@ -48,8 +48,8 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
   const rows = tracks.map((track, index) => {
     const y = headerHeight + index * rowHeight;
     const art = options.showArtwork ? artwork(track) : undefined;
-    const title = escapeXml(track.title);
-    const artist = escapeXml(track.artist);
+    const title = track.title;
+    const artist = track.artist;
     const timestamp = track.nowPlaying ? "now playing" : relativeTime(track.playedAt);
     const stat = track.playCount ? ` · ${track.playCount} plays` : "";
     const rank = track.rank ? `${track.rank}. ` : "";
@@ -65,8 +65,8 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
       ? `<g transform="translate(${options.width - 20} ${y + rowHeight / 2})"><text x="0" y="0" dominant-baseline="middle" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${escapeXml(timestamp)}</text></g>`
       : "";
     const titleMarkup = track.url && /^https:\/\/(?:musicbrainz\.org|listenbrainz\.org)\//.test(track.url)
-      ? `<a href="${escapeXml(track.url)}"><text x="${textX}" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text></a>`
-      : `<text x="${textX}" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${rank}${title}${indicator}</text>`;
+      ? `<a href="${escapeXml(track.url)}"><text x="${textX}" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${escapeXml(rank + title)}${indicator}</text></a>`
+      : `<text x="${textX}" y="${y + 28}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${escapeXml(rank + title)}${indicator}</text>`;
     const tooltip = escapeXml([track.title, track.artist, track.album].filter(Boolean).join(" · "));
     return `<g><title>${tooltip}</title>${artMarkup}${titleMarkup}<text x="${textX}" y="${y + 47}" fill="${options.artistColor}" font-family="system-ui,sans-serif" font-size="12">${escapeXml(metadata)}</text>${timeMarkup}<line x1="20" y1="${y + 67}" x2="${options.width - 20}" y2="${y + 67}" stroke="${options.metaColor}" stroke-opacity=".2"/></g>`;
   }).join("");
