@@ -252,6 +252,7 @@
         if (query.has(key)) setColor(inputId, hexId, query.get(key));
       });
       if (query.has("bg_color")) $("background-default").checked = false;
+      if (!colors.some(([, , key]) => query.has(key))) applyThemeDefaults();
     }
 
     function buildUrl(themeOverride) {
