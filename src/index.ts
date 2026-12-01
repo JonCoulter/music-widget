@@ -8,6 +8,7 @@ import { recordUsage } from "./usage";
 
 const app = new Hono<{ Bindings: Env }>();
 const cache = new Map<string, { expires: number; value: string; trackCount: number }>();
+const artworkCache = new Map<string, { expires: number; value?: string }>();
 const contentCache = new Map<string, {
   expires: number;
   result: Awaited<ReturnType<typeof getWidgetContent>>;
@@ -20,6 +21,20 @@ function boundedSet<T>(map: Map<string, T>, key: string, value: T, maxEntries = 
     if (oldest) map.delete(oldest);
   }
   map.set(key, value);
+}
+
+async function resolveArtwork(url: string, requestUrl: string, fetcher: typeof fetch): Promise<string | undefined> {
+  const cached = artworkCache.get(url);
+  if (cached && cached.expires > Date.now()) return cached.value;
+  let value = await inlineArtwork(url, fetcher);
+  if (!value && await artworkAvailable(url, fetcher)) {
+    const proxy = new URL("/art", requestUrl);
+    proxy.searchParams.set("v", "2");
+    proxy.searchParams.set("url", url);
+    value = proxy.toString();
+  }
+  boundedSet(artworkCache, url, { value, expires: Date.now() + (value ? 86400 : 60) * 1000 });
+  return value;
 }
 
 function cacheSeconds(env: Env): number {
@@ -94,7 +109,7 @@ app.get("/svg", async (context) => {
   }
 
   try {
-    const contentLimit = options.requireArtwork ? Math.min(50, options.limit * 10) : options.limit;
+    const contentLimit = options.requireArtwork ? Math.min(30, options.limit * 6) : options.limit;
     const contentKey = `v3|${options.user.toLowerCase()}|${options.mode}|${options.range}|${contentLimit}|${options.stats}`;
     const contentCached = contentCache.get(contentKey);
     let result = contentCached && contentCached.expires > Date.now() ? contentCached.result : undefined;
@@ -139,42 +154,29 @@ app.get("/svg", async (context) => {
     }
     if (!result) throw new Error("Content unavailable");
     const artwork = new Map<string, string | undefined>();
-    const verifiedArtwork = new Set<string>();
-    const resolveArtwork = async (track: typeof result.tracks[number]) => {
+    const resolveTrackArtwork = async (track: typeof result.tracks[number]) => {
       const candidates = track.imageUrls?.length ? track.imageUrls : track.imageUrl ? [track.imageUrl] : [];
       if (track.imageUrl && candidates.length) {
         let resolved: string | undefined;
         for (const candidate of candidates) {
-          resolved = await inlineArtwork(candidate, (input, init) => fetch(input, init));
-          if (resolved) {
-            verifiedArtwork.add(track.imageUrl);
-            break;
-          }
-          if (await artworkAvailable(candidate, (input, init) => fetch(input, init))) {
-            const proxy = new URL("/art", context.req.url);
-            proxy.searchParams.set("v", "2");
-            proxy.searchParams.set("url", candidate);
-            resolved = proxy.toString();
-            verifiedArtwork.add(track.imageUrl);
-            break;
-          }
+          resolved = await resolveArtwork(candidate, context.req.url, (input, init) => fetch(input, init));
+          if (resolved) break;
         }
         artwork.set(track.imageUrl, resolved);
-        if (!verifiedArtwork.has(track.imageUrl) && artwork.get(track.imageUrl)) {
-          verifiedArtwork.add(track.imageUrl);
-        }
       }
     };
     if (options.requireArtwork) {
-      for (const track of result.tracks) {
-        await resolveArtwork(track);
-        if (verifiedArtwork.size >= options.limit) break;
+      const batchSize = 6;
+      for (let index = 0; index < result.tracks.length; index += batchSize) {
+        await Promise.all(result.tracks.slice(index, index + batchSize).map(resolveTrackArtwork));
+        const available = result.tracks.filter((track) => track.imageUrl && artwork.get(track.imageUrl)).length;
+        if (available >= options.limit) break;
       }
     } else {
-      await Promise.all(result.tracks.map(resolveArtwork));
+      await Promise.all(result.tracks.map(resolveTrackArtwork));
     }
     const tracks = options.requireArtwork
-      ? result.tracks.filter((track) => track.imageUrl).slice(0, options.limit)
+      ? result.tracks.filter((track) => track.imageUrl && artwork.get(track.imageUrl)).slice(0, options.limit)
       : result.tracks.slice(0, options.limit);
     if (!tracks.length) throw new Error("No tracks with available album art found");
     const svg = renderCard(options, tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, result.stats);
