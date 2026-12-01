@@ -197,7 +197,7 @@ app.get("/svg", async (context) => {
       if (track.imageUrl && candidates.length) {
         let resolved: string | undefined;
         for (const candidate of candidates) {
-          resolved = await resolveArtwork(candidate, context.req.url, (input, init) => fetch(input, init), options.requireArtwork);
+          resolved = await resolveArtwork(candidate, context.req.url, (input, init) => fetch(input, init), false);
           if (resolved) break;
         }
         artwork.set(track.imageUrl, resolved);
