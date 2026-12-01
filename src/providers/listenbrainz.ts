@@ -63,10 +63,17 @@ const statsRanges: Record<string, string> = {
 async function request(path: string, context: Parameters<Provider["recent"]>[2]): Promise<any> {
   const retryable = new Set([429, 500, 502, 503, 504, 525]);
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const response = await context.fetch(`${API}${path}`, {
-      headers: context.env.LISTENBRAINZ_API_KEY ? { Authorization: `Token ${context.env.LISTENBRAINZ_API_KEY}` } : {},
-      signal: AbortSignal.timeout(5000)
-    });
+    let response: Response;
+    try {
+      response = await context.fetch(`${API}${path}`, {
+        headers: context.env.LISTENBRAINZ_API_KEY ? { Authorization: `Token ${context.env.LISTENBRAINZ_API_KEY}` } : {},
+        signal: AbortSignal.timeout(10000)
+      });
+    } catch (error) {
+      if (attempt === 2) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
+      continue;
+    }
     if (response.ok) {
       if (response.status === 204) return {};
       return response.json();
