@@ -68,7 +68,7 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
     ? `<path d="M20 ${height - 17} Q ${options.width * .25} ${height - 29} ${options.width * .5} ${height - 17} T ${options.width - 20} ${height - 17}" fill="none" stroke="${options.accent}" stroke-opacity=".55" stroke-width="2"/>`
     : "";
   const autoStyles = options.theme === "auto"
-    ? `<style>:root{--widget-bg:#151b23;--widget-text:#f1f5f9;--widget-artist:#cbd5e1;--widget-meta:#94a3b8;--widget-accent:#60a5fa}@media(prefers-color-scheme:light){:root{--widget-bg:#ffffff;--widget-text:#18181b;--widget-artist:#52525b;--widget-meta:#71717a;--widget-accent:#7c3aed}}</style>`
+    ? `<style>:root{--widget-bg:#151b23;--widget-text:#e9eef5;--widget-artist:#9fadbd;--widget-meta:#7d8b9c;--widget-accent:#d51007}@media(prefers-color-scheme:light){:root{--widget-bg:#ffffff;--widget-text:#1f2328;--widget-artist:#59636e;--widget-meta:#818b98;--widget-accent:#d51007}}</style>`
     : "";
   const header = options.showHeader
     ? `<text x="20" y="31" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="17" font-weight="800">${titleText}</text><text x="${options.width - 20}" y="30" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${options.profile === "header" && options.showUsername ? `@${escapeXml(options.user)}` : escapeXml(provider)}</text>`

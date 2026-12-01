@@ -54,14 +54,14 @@ export function parseOptions(url: URL): Options {
   const radius = Math.min(40, Math.max(0, Number.parseInt(url.searchParams.get("radius") ?? "14", 10) || 0));
   const palettes: Record<Options["theme"], { background: string; text: string; artist: string; meta: string; accent: string }> = {
     auto: { background: "var(--widget-bg)", text: "var(--widget-text)", artist: "var(--widget-artist)", meta: "var(--widget-meta)", accent: "var(--widget-accent)" },
-    dark: { background: "#151b23", text: "#f1f5f9", artist: "#cbd5e1", meta: "#94a3b8", accent: "#60a5fa" },
-    legacy: { background: "#212121", text: "#f5f5f5", artist: "#d4d4d4", meta: "#a3a3a3", accent: "#d51007" },
-    light: { background: "#ffffff", text: "#18181b", artist: "#52525b", meta: "#71717a", accent: "#7c3aed" },
-    nord: { background: "#2e3440", text: "#eceff4", artist: "#88c0d0", meta: "#a3b1c6", accent: "#88c0d0" },
-    catppuccin: { background: "#1e1e2e", text: "#cdd6f4", artist: "#b4befe", meta: "#9399b2", accent: "#f5c2e7" },
-    transparent: { background: "transparent", text: "#e4e4e7", artist: "#a1a1aa", meta: "#71717a", accent: "#a78bfa" },
-    dracula: { background: "#282a36", text: "#f8f8f2", artist: "#bd93f9", meta: "#a7a9b5", accent: "#ff79c6" },
-    tokyonight: { background: "#1a1b26", text: "#c0caf5", artist: "#7aa2f7", meta: "#7982a9", accent: "#bb9af7" },
+    dark: { background: "#151b23", text: "#e9eef5", artist: "#9fadbd", meta: "#7d8b9c", accent: "#d51007" },
+    legacy: { background: "#212121", text: "#f0f0f0", artist: "#b0b0b0", meta: "#8a8a8a", accent: "#d51007" },
+    light: { background: "#ffffff", text: "#1f2328", artist: "#59636e", meta: "#818b98", accent: "#d51007" },
+    nord: { background: "#2e3440", text: "#eceff4", artist: "#88c0d0", meta: "#7b88a1", accent: "#88c0d0" },
+    catppuccin: { background: "#1e1e2e", text: "#cdd6f4", artist: "#cba6f7", meta: "#7f849c", accent: "#f38ba8" },
+    transparent: { background: "none", text: "#8b949e", artist: "#8b949e", meta: "#6e7681", accent: "#d51007" },
+    dracula: { background: "#282a36", text: "#f8f8f2", artist: "#bd93f9", meta: "#808db4", accent: "#ff79c6" },
+    tokyonight: { background: "#1a1b26", text: "#c0caf5", artist: "#7aa2f7", meta: "#767fa9", accent: "#bb9af7" },
     midnight: { background: "#111827", text: "#f9fafb", artist: "#c4b5fd", meta: "#9ca3af", accent: "#a78bfa" }
   };
   const palette = palettes[theme];
