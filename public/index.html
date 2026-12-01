@@ -348,6 +348,13 @@
       await copyText(buildUrl());
       $("status").textContent = "URL copied to clipboard.";
     });
+    $("preview").addEventListener("load", () => {
+      if ($("copy").disabled) return;
+      $("status").textContent = "";
+    });
+    $("preview").addEventListener("error", () => {
+      $("status").textContent = "Preview unavailable. Check the username or try again.";
+    });
     applyThemeDefaults();
     hydrateFromQuery();
     update();
