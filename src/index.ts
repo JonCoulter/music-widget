@@ -100,7 +100,7 @@ app.get("/svg", async (context) => {
           resolved = await inlineArtwork(candidate, (input, init) => fetch(input, init));
           if (resolved) break;
         }
-        artwork.set(track.imageUrl, resolved);
+        artwork.set(track.imageUrl, resolved ?? candidates[0]);
       }
     }));
     const tracks = options.requireArtwork
