@@ -54,7 +54,6 @@ async function svgResponse(context: any, svg: string, cacheControl = "public, ma
     "X-Content-Type-Options": "nosniff",
     ...(requestId ? { "X-Widget-Request-Id": requestId } : {})
   };
-  if (context.req.header("If-None-Match") === etag) return context.body(null, 304, headers);
   return context.body(svg, 200, headers);
 }
 
