@@ -218,6 +218,8 @@
     ];
     const cookieName = "music-widget-settings";
     let selectedFormat = "markdown";
+    let previewRequest = 0;
+    let previewBlobUrl = "";
     let previewRetries = 0;
     let updateTimer;
 
@@ -332,14 +334,34 @@
       }
     }
 
+    async function loadPreview(url) {
+      const requestId = ++previewRequest;
+      $("status").textContent = "Loading preview…";
+      try {
+        const response = await fetch(url, { cache: "no-store" });
+        const svg = await response.text();
+        if (!response.ok) throw new Error(`Preview returned ${response.status}`);
+        const document = new DOMParser().parseFromString(svg, "image/svg+xml");
+        if (document.querySelector("parsererror")) throw new Error("Preview SVG is invalid");
+        if (requestId !== previewRequest) return;
+        const nextBlobUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+        const previousBlobUrl = previewBlobUrl;
+        previewBlobUrl = nextBlobUrl;
+        $("preview").src = nextBlobUrl;
+        if (previousBlobUrl) URL.revokeObjectURL(previousBlobUrl);
+      } catch {
+        if (requestId === previewRequest) $("status").textContent = "Preview unavailable. Check the username or try again.";
+      }
+    }
+
     function update() {
       const username = $("user").value.trim();
       const validUser = username.length > 0 && username.length <= 120 && !/[\u0000-\u001f\u007f]/.test(username);
       const url = buildUrl();
       previewRetries = 0;
       const previewUrl = `${url}&preview=${Date.now()}`;
-      $("preview").src = previewUrl;
-      $("status").textContent = validUser ? "Loading preview…" : "Enter a valid ListenBrainz username to copy an embed.";
+      if (validUser) loadPreview(previewUrl);
+      else $("status").textContent = "Enter a valid ListenBrainz username to copy an embed.";
       const outputs = {
         markdown: `![Recently played](${url})`,
         "markdown-link": `[![Recently played](${url})](https://listenbrainz.org/user/${encodeURIComponent($("user").value.trim())}/)`,
