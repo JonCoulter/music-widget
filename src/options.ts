@@ -1,5 +1,6 @@
 export interface Options {
   user: string;
+  customTitle?: string;
   mode: "smart" | "obsession" | "top" | "recent" | "now" | "list" | "history";
   range: "all" | "7day" | "1month" | "3month" | "6month" | "12month";
   limit: number;
@@ -49,6 +50,7 @@ function hexParam(value: string | null, fallback: string): string {
 }
 
 export function parseOptions(url: URL): Options {
+  const customTitle = stringParam(url.searchParams.get("title"));
   const mode = modes.includes(url.searchParams.get("mode") as Options["mode"])
     ? (url.searchParams.get("mode") as Options["mode"])
     : "history";
@@ -90,6 +92,7 @@ export function parseOptions(url: URL): Options {
 
   return {
     user: stringParam(url.searchParams.get("user")) ?? "",
+    customTitle,
     mode,
     range,
     limit,

@@ -72,6 +72,9 @@
         <label>ListenBrainz username
           <input id="user" value="joncoulter" autocomplete="off">
         </label>
+        <label>Card title
+          <input id="title" placeholder="Recently Played" maxlength="80" autocomplete="off">
+        </label>
         <div class="section-title">Content</div>
         <div class="settings-row">
           <label>Content type
@@ -183,7 +186,7 @@
   </main>
   <script>
     const $ = id => document.getElementById(id);
-    const fields = ["user", "mode", "range", "limit", "theme", "profile", "stats", "radius", "width", "header", "art", "require-art", "time", "username", "picture", "background-default"];
+    const fields = ["user", "title", "mode", "range", "limit", "theme", "profile", "stats", "radius", "width", "header", "art", "require-art", "time", "username", "picture", "background-default"];
     const themeColors = {
       auto: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "58a6ff"],
       dark: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "58a6ff"],
@@ -223,6 +226,7 @@
     function buildUrl(themeOverride) {
       const params = new URLSearchParams();
       params.set("user", $("user").value.trim());
+      if ($("title").value.trim()) params.set("title", $("title").value.trim());
       params.set("mode", $("mode").value);
       params.set("range", $("range").value);
       params.set("limit", $("limit").value);

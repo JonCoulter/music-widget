@@ -49,7 +49,7 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
     list: "Top tracks",
     history: "Recently Played"
   };
-  const titleText = titles[options.mode];
+  const titleText = options.customTitle || titles[options.mode];
   const horizontalPadding = 16;
   const artworkSize = 32;
   const rowHeight = 56;
