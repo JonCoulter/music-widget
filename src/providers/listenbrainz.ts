@@ -49,12 +49,23 @@ const statsRanges: Record<string, string> = {
 };
 
 async function request(path: string, context: Parameters<Provider["recent"]>[2]): Promise<any> {
-  const response = await context.fetch(`${API}${path}`, {
-    headers: context.env.LISTENBRAINZ_API_KEY ? { Authorization: `Token ${context.env.LISTENBRAINZ_API_KEY}` } : {}
-  });
-  if (!response.ok) throw new Error(`ListenBrainz returned ${response.status}`);
-  if (response.status === 204) return {};
-  return response.json();
+  const retryable = new Set([429, 500, 502, 503, 504, 525]);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const response = await context.fetch(`${API}${path}`, {
+      headers: context.env.LISTENBRAINZ_API_KEY ? { Authorization: `Token ${context.env.LISTENBRAINZ_API_KEY}` } : {}
+    });
+    if (response.ok) {
+      if (response.status === 204) return {};
+      return response.json();
+    }
+    if (!retryable.has(response.status) || attempt === 2) {
+      throw new Error(`ListenBrainz returned ${response.status}`);
+    }
+    const retryAfter = Number.parseInt(response.headers.get("retry-after") ?? "", 10);
+    const delay = Number.isFinite(retryAfter) ? Math.min(2000, retryAfter * 1000) : 150 * (attempt + 1);
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+  throw new Error("ListenBrainz request failed");
 }
 
 export const listenBrainzProvider: Provider = {
