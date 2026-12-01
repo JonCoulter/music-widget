@@ -43,7 +43,12 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
   const rowHeight = 68;
   const headerHeight = options.showHeader ? 54 : 18;
   const statsHeight = options.stats === "off" ? 0 : options.stats === "compact" ? 28 : 48;
-  const footerHeight = statsHeight + (options.profile !== "header" || options.footer === "wave" ? 32 : 18);
+  const footerExtra = options.profile !== "header" || options.footer === "wave"
+    ? 32
+    : statsHeight > 0
+      ? 0
+      : 18;
+  const footerHeight = statsHeight + footerExtra;
   const height = headerHeight + tracks.length * rowHeight + footerHeight;
   const rows = tracks.map((track, index) => {
     const y = headerHeight + index * rowHeight;
