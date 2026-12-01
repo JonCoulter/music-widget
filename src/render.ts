@@ -105,7 +105,7 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
           return `<g><text x="${x}" y="${height - footerHeight + 20}" text-anchor="${options.stats === "block-center" ? "middle" : "start"}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${formatCount(value)}</text><text x="${x}" y="${height - footerHeight + 37}" text-anchor="${options.stats === "block-center" ? "middle" : "start"}" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="10">${label}</text></g>`;
         }).join("");
   const autoStyles = options.theme === "auto"
-    ? `<style>:root{--widget-bg:#151b23;--widget-text:#e9eef5;--widget-artist:#9fadbd;--widget-meta:#7d8b9c;--widget-accent:#d51007}@media(prefers-color-scheme:light){:root{--widget-bg:#ffffff;--widget-text:#1f2328;--widget-artist:#59636e;--widget-meta:#818b98;--widget-accent:#d51007}}</style>`
+    ? `<style>:root{--widget-bg:#151b23;--widget-text:#e9eef5;--widget-artist:#9fadbd;--widget-meta:#7d8b9c;--widget-accent:#58a6ff}@media(prefers-color-scheme:light){:root{--widget-bg:#ffffff;--widget-text:#1f2328;--widget-artist:#59636e;--widget-meta:#818b98;--widget-accent:#0969da}}</style>`
     : "";
   const motionStyles = tracks.some((track) => track.nowPlaying)
     ? `<style>@keyframes music-eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}.music-eq{transform-box:fill-box;transform-origin:center bottom;animation:music-eq .9s ease-in-out infinite alternate}@media(prefers-reduced-motion:reduce){.music-eq{animation:none}}</style>`

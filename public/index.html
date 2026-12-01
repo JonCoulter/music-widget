@@ -7,18 +7,18 @@
   <style>
     :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 14px; background: #09090b; color: #fafafa; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 80% 0%, #272044 0, transparent 35rem), #09090b; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 80% 0%, #183653 0, transparent 35rem), #09090b; }
     main { width: min(1000px, 100%); margin: auto; padding: 1.5rem 1.25rem; }
     header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
     h1 { margin: 0 0 .4rem; letter-spacing: -.02em; font-size: 1.5rem; }
     header p { color: #a1a1aa; margin: 0; font-size: .86rem; }
     .repo-link { flex: 0 0 auto; border: 1px solid #3f3f46; border-radius: 999px; color: #d4d4d8; padding: .55rem .8rem; text-decoration: none; font-size: .78rem; }
-    .repo-link:hover { border-color: #8b5cf6; color: #fafafa; }
+    .repo-link:hover { border-color: #60a5fa; color: #fafafa; }
     .builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
     .panel, .preview-panel { border: 1px solid #27272a; border-radius: 8px; background: rgba(24, 24, 27, .82); box-shadow: 0 12px 36px rgba(0,0,0,.2); }
     .panel { padding: .9rem; }
     .preview-panel { min-width: 0; padding: .9rem; }
-    .section-title { color: #a78bfa; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin: 1rem 0 .6rem; }
+    .section-title { color: #7dd3fc; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin: 1rem 0 .6rem; }
     .section-title:first-child { margin-top: 0; }
     details { border: 1px solid #27272a; border-radius: 6px; padding: .6rem; margin: .8rem 0; }
     summary { cursor: pointer; color: #d4d4d8; font-size: .76rem; font-weight: 700; }
@@ -29,16 +29,16 @@
     .contrast { color: #a1a1aa; font-size: .72rem; margin-top: .7rem; }
     label { display: grid; gap: .35rem; margin: .7rem 0; color: #d4d4d8; font-size: .84rem; }
     input, select { width: 100%; background: #09090b; color: inherit; border: 1px solid #3f3f46; border-radius: 6px; padding: .56rem .65rem; font: inherit; }
-    input:focus, select:focus { outline: 2px solid #8b5cf6; outline-offset: 1px; }
+    input:focus, select:focus { outline: 2px solid #60a5fa; outline-offset: 1px; }
     .range-row { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
-    input[type="range"] { accent-color: #8b5cf6; padding: 0; }
-    output { color: #c4b5fd; font-variant-numeric: tabular-nums; }
+    input[type="range"] { accent-color: #60a5fa; padding: 0; }
+    output { color: #bfdbfe; font-variant-numeric: tabular-nums; }
     .checks { display: grid; gap: .5rem; margin-top: .6rem; }
     .checks.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .settings-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     .settings-row > label { min-width: 0; }
     .check { display: flex; align-items: center; gap: .55rem; margin: 0; }
-    .check input { width: auto; accent-color: #8b5cf6; }
+    .check input { width: auto; accent-color: #60a5fa; }
     .preview-stage { min-height: 220px; display: grid; place-items: center; padding: 1rem; border: 1px dashed #3f3f46; border-radius: 8px; background: #09090b; overflow: auto; }
     #preview { display: block; max-width: 100%; height: auto; border-radius: 0; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
     .preview-label { display: flex; justify-content: space-between; gap: 1rem; color: #a1a1aa; font-size: .78rem; margin-bottom: .7rem; }
@@ -50,10 +50,10 @@
     .output-row { display: flex; gap: .5rem; margin-top: .5rem; }
     .output-row button { padding: .5rem .7rem; font-size: .78rem; }
     code { min-width: 0; flex: 1; display: block; overflow: auto; white-space: nowrap; background: #09090b; border: 1px solid #3f3f46; border-radius: 8px; padding: .7rem; color: #d4d4d8; font-size: .75rem; }
-    button { border: 0; border-radius: 7px; padding: .55rem .75rem; background: #8b5cf6; color: white; cursor: pointer; font: inherit; font-weight: 700; white-space: nowrap; }
-    button:hover { background: #7c3aed; }
+    button { border: 0; border-radius: 7px; padding: .55rem .75rem; background: #3b82f6; color: white; cursor: pointer; font: inherit; font-weight: 700; white-space: nowrap; }
+    button:hover { background: #2563eb; }
     button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
-    #status { min-height: 1.2em; color: #a78bfa; font-size: .78rem; margin: .55rem 0 0; }
+    #status { min-height: 1.2em; color: #7dd3fc; font-size: .78rem; margin: .55rem 0 0; }
     @media (max-width: 760px) { main { padding-top: 2rem; } .builder, .settings-row { grid-template-columns: 1fr; } .preview-panel { order: -1; } .preview-stage { min-height: 220px; padding: 1rem; } }
   </style>
 </head>
@@ -119,8 +119,8 @@
           <label class="color-row"><span>Track title</span><input id="text-color" type="color" value="#e9eef5"><input id="text-hex" type="text" value="e9eef5" maxlength="8" aria-label="Track title hex color"></label>
           <label class="color-row"><span>Artist</span><input id="artist-color" type="color" value="#9fadbd"><input id="artist-hex" type="text" value="9fadbd" maxlength="8" aria-label="Artist hex color"></label>
           <label class="color-row"><span>Timestamp</span><input id="meta-color" type="color" value="#7d8b9c"><input id="meta-hex" type="text" value="7d8b9c" maxlength="8" aria-label="Timestamp hex color"></label>
-          <label class="color-row"><span>Accent</span><input id="accent" type="color" value="#d51007"><input id="accent-hex" type="text" value="d51007" maxlength="8" aria-label="Accent hex color"></label>
-          <label class="color-row"><span>Now playing</span><input id="now-color" type="color" value="#d51007"><input id="now-hex" type="text" value="d51007" maxlength="8" aria-label="Now playing hex color"></label>
+          <label class="color-row"><span>Accent</span><input id="accent" type="color" value="#58a6ff"><input id="accent-hex" type="text" value="58a6ff" maxlength="8" aria-label="Accent hex color"></label>
+          <label class="color-row"><span>Now playing</span><input id="now-color" type="color" value="#58a6ff"><input id="now-hex" type="text" value="58a6ff" maxlength="8" aria-label="Now playing hex color"></label>
           <label class="check"><input id="background-default" type="checkbox" checked> Use theme background</label>
           <p class="contrast" id="contrast">Text contrast is calculated from the selected colors.</p>
         </details>
@@ -185,8 +185,8 @@
     const $ = id => document.getElementById(id);
     const fields = ["user", "mode", "range", "limit", "theme", "profile", "stats", "radius", "width", "header", "art", "require-art", "time", "username", "picture", "background-default"];
     const themeColors = {
-      auto: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "d51007"],
-      dark: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "d51007"],
+      auto: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "58a6ff"],
+      dark: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "58a6ff"],
       legacy: ["212121", "f0f0f0", "b0b0b0", "8a8a8a", "d51007"],
       light: ["ffffff", "1f2328", "59636e", "818b98", "d51007"],
       nord: ["2e3440", "eceff4", "88c0d0", "7b88a1", "88c0d0"],

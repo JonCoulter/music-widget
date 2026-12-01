@@ -57,7 +57,7 @@ export function parseOptions(url: URL): Options {
   const radius = Math.min(40, Math.max(0, Number.parseInt(url.searchParams.get("radius") ?? "10", 10) || 0));
   const palettes: Record<Options["theme"], { background: string; text: string; artist: string; meta: string; accent: string }> = {
     auto: { background: "var(--widget-bg)", text: "var(--widget-text)", artist: "var(--widget-artist)", meta: "var(--widget-meta)", accent: "var(--widget-accent)" },
-    dark: { background: "#151b23", text: "#e9eef5", artist: "#9fadbd", meta: "#7d8b9c", accent: "#d51007" },
+    dark: { background: "#151b23", text: "#e9eef5", artist: "#9fadbd", meta: "#7d8b9c", accent: "#58a6ff" },
     legacy: { background: "#212121", text: "#f0f0f0", artist: "#b0b0b0", meta: "#8a8a8a", accent: "#d51007" },
     light: { background: "#ffffff", text: "#1f2328", artist: "#59636e", meta: "#818b98", accent: "#d51007" },
     nord: { background: "#2e3440", text: "#eceff4", artist: "#88c0d0", meta: "#7b88a1", accent: "#88c0d0" },
