@@ -66,4 +66,20 @@ describe("ListenBrainz provider", () => {
     });
     expect(result.tracks.map((track) => track.title)).toEqual(["Repeat", "Next"]);
   });
+
+  it("optimistically marks a very recent history listen as now playing", async () => {
+    const fetcher = async () => response({
+      payload: {
+        listens: [{
+          listened_at: Math.floor(Date.now() / 1000) - 120,
+          track_metadata: { track_name: "Current", artist_name: "Artist" }
+        }]
+      }
+    });
+    const result = await getWidgetContent("joncoulter", "history", "all", 5, {
+      fetch: fetcher as typeof fetch,
+      env: {}
+    });
+    expect(result.tracks[0].nowPlaying).toBe(true);
+  });
 });

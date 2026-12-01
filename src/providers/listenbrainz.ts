@@ -1,6 +1,7 @@
 import type { ProfileStats, Provider, Track } from "../types";
 
 const API = "https://api.listenbrainz.org/1";
+const OPTIMISTIC_NOW_PLAYING_WINDOW_MS = 5 * 60 * 1000;
 
 function text(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -32,7 +33,7 @@ function mapListen(listen: any): Track {
     imageUrl: [...coverArtUrls(mapping), ...coverArtUrls(additional)][0],
     url: mbid ? `https://musicbrainz.org/recording/${mbid}` : undefined,
     playedAt: Number.isFinite(listen.listened_at) ? listen.listened_at * 1000 : undefined,
-    nowPlaying: false
+    nowPlaying: listen.playing_now === true
   };
 }
 
@@ -130,9 +131,14 @@ export async function getContent(
     const count = mode === "recent" ? 1 : Math.min(100, limit);
     const data = await request(`/user/${encodedUser}/listens?count=${count}`, context);
     const tracks = (data?.payload?.listens ?? []).map(mapListen);
-    return tracks.filter((track: Track, index: number) => index === 0
+    const deduplicated = tracks.filter((track: Track, index: number) => index === 0
       || track.title !== tracks[index - 1].title
       || track.artist !== tracks[index - 1].artist).slice(0, limit);
+    const first = deduplicated[0];
+    if (first?.playedAt && Date.now() - first.playedAt >= 0 && Date.now() - first.playedAt <= OPTIMISTIC_NOW_PLAYING_WINDOW_MS) {
+      first.nowPlaying = true;
+    }
+    return deduplicated;
   }
 
   const statsRange = mode === "obsession" ? "week" : (statsRanges[range] ?? "all_time");
