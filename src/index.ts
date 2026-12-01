@@ -167,6 +167,16 @@ app.get("/svg", async (context) => {
   }
 });
 
-app.get("/", async (context) => context.env.ASSETS?.fetch(context.req.raw) ?? context.text("Music widget. Use /svg?user=your-username"));
+app.get("/", async (context) => {
+  if (!context.env.ASSETS) return context.text("Music widget. Use /svg?user=your-username");
+  const assetUrl = new URL("/index.html?build=20261201-compact", context.req.url);
+  const assetResponse = await context.env.ASSETS.fetch(new Request(assetUrl, context.req.raw));
+  const headers = new Headers(assetResponse.headers);
+  headers.set("Cache-Control", "no-store, max-age=0");
+  return new Response(assetResponse.body, {
+    status: assetResponse.status,
+    headers
+  });
+});
 
 export default app;
