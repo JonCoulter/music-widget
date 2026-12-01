@@ -199,9 +199,8 @@ app.get("/svg", async (context) => {
       }
       if (cachedStats) widgetStats = cachedStats.stats;
       if (!cachedStats || cachedStats.expires <= Date.now()) {
-        if (!cachedStats) widgetStats = { loaded: false };
         const previousStats = cachedStats?.stats;
-        context.executionCtx.waitUntil(getProfileStats(options.user, {
+        const refreshStats = getProfileStats(options.user, {
           fetch: (input, init) => fetch(input, init),
           env: context.env
         }).then((stats) => {
@@ -217,11 +216,20 @@ app.get("/svg", async (context) => {
                   "Content-Type": "application/json",
                   "Cache-Control": `public, max-age=${PROFILE_STATS_CACHE_SECONDS}`
                 }
-              }));
+              })).then(() => stats);
             }
           }
-          return undefined;
-        }).catch(() => undefined));
+          return stats;
+        });
+        if (!cachedStats) {
+          try {
+            widgetStats = await refreshStats;
+          } catch {
+            widgetStats = { loaded: true };
+          }
+        } else {
+          context.executionCtx.waitUntil(refreshStats.catch(() => undefined));
+        }
       }
     }
     const statsReady = options.stats === "off" || widgetStats?.loaded === true;
