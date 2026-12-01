@@ -52,6 +52,7 @@
     code { min-width: 0; flex: 1; display: block; overflow: auto; white-space: nowrap; background: #09090b; border: 1px solid #3f3f46; border-radius: 8px; padding: .7rem; color: #d4d4d8; font-size: .75rem; }
     button { border: 0; border-radius: 7px; padding: .55rem .75rem; background: #3b82f6; color: white; cursor: pointer; font: inherit; font-weight: 700; white-space: nowrap; }
     button:hover { background: #2563eb; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
     button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
     #status { min-height: 1.2em; color: #7dd3fc; font-size: .78rem; margin: .55rem 0 0; }
     @media (max-width: 760px) { main { padding-top: 2rem; } .builder, .settings-row { grid-template-columns: 1fr; } .preview-panel { order: -1; } .preview-stage { min-height: 220px; padding: 1rem; } }
@@ -251,6 +252,8 @@
     }
 
     function update() {
+      const username = $("user").value.trim();
+      const validUser = username.length > 0 && username.length <= 120 && !/[\u0000-\u001f\u007f]/.test(username);
       const url = buildUrl();
       $("preview").src = url;
       const outputs = {
@@ -264,7 +267,9 @@
       $("radius-value").textContent = `${$("radius").value}px`;
       $("width-value").textContent = `${$("width").value}px`;
       $("background").disabled = $("background-default").checked;
-      $("status").textContent = "";
+      $("copy").disabled = !validUser;
+      $("copy-url").disabled = !validUser;
+      $("status").textContent = validUser ? "" : "Enter a valid ListenBrainz username to copy an embed.";
     }
     function scheduleUpdate() {
       clearTimeout(updateTimer);
