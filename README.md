@@ -14,7 +14,7 @@ Content modes include `smart`, `now`, `recent`, `history`, `top`, `obsession`, a
 
 Visual options include `width` (280-900), `radius` (0-40), `theme` (`auto`, `dark`, `legacy`, `light`, `nord`, `catppuccin`, `transparent`, `dracula`, `tokyonight`, `midnight`), `bg_color`, `text_color`, `artist_color`, `meta_color`, and `accent_color`. `auto` uses the viewer's `prefers-color-scheme` setting.
 
-Layout options include `header=0`, `art=0`, `time=0`, `username=0`, `profile` (`header`, `footer-left`, `footer-right`, `off`), and `footer=wave`. Colors accept 3-, 4-, 6-, or 8-digit hex values without `#`.
+Layout options include `header=0`, `art=0`, `time=0`, `username=0`, `profile` (`header`, `footer-left`, `footer-right`, `off`), `footer=wave`, and `stats` (`off`, `block`, `block-center`, `compact`). Stats show ListenBrainz listens, unique artists, and unique recordings when those values are available.
 
 Open the Worker root for a small URL configurator.
 

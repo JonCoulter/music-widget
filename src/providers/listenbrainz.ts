@@ -1,4 +1,4 @@
-import type { Provider, Track } from "../types";
+import type { ProfileStats, Provider, Track } from "../types";
 
 const API = "https://api.listenbrainz.org/1";
 
@@ -75,6 +75,20 @@ export const listenBrainzProvider: Provider = {
     return getContent(user, "history", "all", limit, context);
   }
 };
+
+export async function getProfileStats(user: string, context: Parameters<Provider["recent"]>[2]): Promise<ProfileStats> {
+  const encodedUser = encodeURIComponent(user);
+  const [listenCount, artists, recordings] = await Promise.all([
+    request(`/user/${encodedUser}/listen-count`, context),
+    request(`/stats/user/${encodedUser}/artists?range=all_time&count=1`, context),
+    request(`/stats/user/${encodedUser}/recordings?range=all_time&count=1`, context)
+  ]);
+  return {
+    listens: Number(listenCount?.payload?.count ?? 0),
+    artists: Number.isFinite(artists?.payload?.total_artist_count) ? artists.payload.total_artist_count : undefined,
+    tracks: Number.isFinite(recordings?.payload?.total_recording_count) ? recordings.payload.total_recording_count : undefined
+  };
+}
 
 export async function getContent(
   user: string,

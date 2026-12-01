@@ -130,6 +130,14 @@
         <label>Footer
           <select id="footer"><option value="off">None</option><option value="wave">Wave</option></select>
         </label>
+        <label>Profile stats
+          <select id="stats">
+            <option value="off">Off</option>
+            <option value="block">Block</option>
+            <option value="block-center">Centered block</option>
+            <option value="compact">Compact</option>
+          </select>
+        </label>
         <div class="checks">
           <label class="check"><input id="time" type="checkbox" checked> Show timestamps</label>
           <label class="check"><input id="username" type="checkbox" checked> Show username</label>
@@ -161,7 +169,7 @@
   </main>
   <script>
     const $ = id => document.getElementById(id);
-    const fields = ["user", "mode", "range", "limit", "theme", "profile", "footer", "radius", "width", "header", "art", "time", "username", "background-default"];
+    const fields = ["user", "mode", "range", "limit", "theme", "profile", "footer", "stats", "radius", "width", "header", "art", "time", "username", "background-default"];
     const themeColors = {
       auto: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "d51007"],
       dark: ["151b23", "e9eef5", "9fadbd", "7d8b9c", "d51007"],
@@ -213,6 +221,7 @@
       params.set("now_color", $("now-color").value.replace("#", ""));
       params.set("profile", $("profile").value);
       params.set("footer", $("footer").value);
+      params.set("stats", $("stats").value);
       params.set("radius", $("radius").value);
       params.set("width", $("width").value);
       if (!$("header").checked) params.set("header", "0");

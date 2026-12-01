@@ -18,6 +18,7 @@ export interface Options {
   showUsername: boolean;
   profile: "header" | "footer-left" | "footer-right" | "off";
   footer: "off" | "wave";
+  stats: "off" | "block" | "block-center" | "compact";
 }
 
 const themes = ["auto", "dark", "legacy", "light", "nord", "catppuccin", "transparent", "dracula", "tokyonight", "midnight"] as const;
@@ -67,11 +68,15 @@ export function parseOptions(url: URL): Options {
   const palette = palettes[theme];
   const profileValues = ["header", "footer-left", "footer-right", "off"] as const;
   const footerValues = ["off", "wave"] as const;
+  const statsValues = ["off", "block", "block-center", "compact"] as const;
   const profile = profileValues.includes(url.searchParams.get("profile") as Options["profile"])
     ? (url.searchParams.get("profile") as Options["profile"])
     : "header";
   const footer = footerValues.includes(url.searchParams.get("footer") as Options["footer"])
     ? (url.searchParams.get("footer") as Options["footer"])
+    : "off";
+  const stats = statsValues.includes(url.searchParams.get("stats") as Options["stats"])
+    ? (url.searchParams.get("stats") as Options["stats"])
     : "off";
 
   return {
@@ -93,6 +98,7 @@ export function parseOptions(url: URL): Options {
     showTime: boolParam(url.searchParams.get("time"), true),
     showUsername: boolParam(url.searchParams.get("username"), true),
     profile,
-    footer
+    footer,
+    stats
   };
 }

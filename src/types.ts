@@ -11,6 +11,12 @@ export interface Track {
   playCount?: number;
 }
 
+export interface ProfileStats {
+  listens: number;
+  artists?: number;
+  tracks?: number;
+}
+
 export interface ProviderContext {
   fetch: typeof fetch;
   env: Env;

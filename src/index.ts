@@ -47,7 +47,7 @@ app.get("/svg", async (context) => {
   }
 
   try {
-    const contentKey = `${options.user.toLowerCase()}|${options.mode}|${options.range}|${options.limit}`;
+    const contentKey = `${options.user.toLowerCase()}|${options.mode}|${options.range}|${options.limit}|${options.stats}`;
     const contentCached = contentCache.get(contentKey);
     let result = contentCached && contentCached.expires > Date.now() ? contentCached.result : undefined;
     const edgeContentKey = new Request(`${new URL(context.req.url).origin}/__music-content/${encodeURIComponent(contentKey)}`);
@@ -75,7 +75,7 @@ app.get("/svg", async (context) => {
       result = await getWidgetContent(options.user, options.mode, options.range, options.limit, {
         fetch: (input, init) => fetch(input, init),
         env: context.env
-      });
+      }, options.stats);
       contentCache.set(contentKey, {
         result,
         expires: Date.now() + cacheSeconds(context.env) * 1000
@@ -94,7 +94,7 @@ app.get("/svg", async (context) => {
     await Promise.all(result.tracks.map(async (track) => {
       if (track.imageUrl) artwork.set(track.imageUrl, await inlineArtwork(track.imageUrl, fetch));
     }));
-    const svg = renderCard(options, result.tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined);
+    const svg = renderCard(options, result.tracks, result.provider, (track) => track.imageUrl ? artwork.get(track.imageUrl) : undefined, result.stats);
     cache.set(key, {
       value: svg,
       expires: Date.now() + cacheSeconds(context.env) * 1000,

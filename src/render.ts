@@ -1,5 +1,5 @@
 import type { Options } from "./options";
-import type { Track } from "./types";
+import type { ProfileStats, Track } from "./types";
 
 function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -24,7 +24,12 @@ export function renderError(message: string, width = 520): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="96" viewBox="0 0 ${width} 96" role="img" aria-label="${safe}"><rect width="100%" height="100%" rx="14" fill="#18181b"/><text x="24" y="42" fill="#fafafa" font-family="system-ui,sans-serif" font-size="16" font-weight="700">Music widget</text><text x="24" y="68" fill="#a1a1aa" font-family="system-ui,sans-serif" font-size="13">${safe}</text></svg>`;
 }
 
-export function renderCard(options: Options, tracks: Track[], provider: string, artwork: (track: Track) => string | undefined): string {
+function formatCount(value?: number): string {
+  if (value === undefined) return "—";
+  return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+}
+
+export function renderCard(options: Options, tracks: Track[], provider: string, artwork: (track: Track) => string | undefined, stats?: ProfileStats): string {
   const titles: Record<Options["mode"], string> = {
     smart: "Your music",
     obsession: "Most played this week",
@@ -37,7 +42,8 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
   const titleText = titles[options.mode];
   const rowHeight = 68;
   const headerHeight = options.showHeader ? 54 : 18;
-  const footerHeight = options.profile !== "header" || options.footer === "wave" ? 32 : 18;
+  const statsHeight = options.stats === "off" ? 0 : options.stats === "compact" ? 28 : 48;
+  const footerHeight = statsHeight + (options.profile !== "header" || options.footer === "wave" ? 32 : 18);
   const height = headerHeight + tracks.length * rowHeight + footerHeight;
   const rows = tracks.map((track, index) => {
     const y = headerHeight + index * rowHeight;
@@ -67,11 +73,22 @@ export function renderCard(options: Options, tracks: Track[], provider: string, 
   const wave = options.footer === "wave"
     ? `<path d="M20 ${height - 17} Q ${options.width * .25} ${height - 29} ${options.width * .5} ${height - 17} T ${options.width - 20} ${height - 17}" fill="none" stroke="${options.accent}" stroke-opacity=".55" stroke-width="2"/>`
     : "";
+  const statsMarkup = options.stats === "off" || !stats
+    ? ""
+    : options.stats === "compact"
+      ? `<text x="${options.width / 2}" y="${height - footerHeight + 18}" text-anchor="middle" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${formatCount(stats.listens)} listens · ${formatCount(stats.artists)} artists · ${formatCount(stats.tracks)} tracks</text>`
+      : ["Listens", "Artists", "Tracks"].map((label, index) => {
+          const value = [stats.listens, stats.artists, stats.tracks][index];
+          const x = options.stats === "block-center"
+            ? options.width * ((index + 0.5) / 3)
+            : 24 + index * Math.max(90, (options.width - 48) / 3);
+          return `<g><text x="${x}" y="${height - footerHeight + 20}" text-anchor="${options.stats === "block-center" ? "middle" : "start"}" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="14" font-weight="700">${formatCount(value)}</text><text x="${x}" y="${height - footerHeight + 37}" text-anchor="${options.stats === "block-center" ? "middle" : "start"}" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="10">${label}</text></g>`;
+        }).join("");
   const autoStyles = options.theme === "auto"
     ? `<style>:root{--widget-bg:#151b23;--widget-text:#e9eef5;--widget-artist:#9fadbd;--widget-meta:#7d8b9c;--widget-accent:#d51007}@media(prefers-color-scheme:light){:root{--widget-bg:#ffffff;--widget-text:#1f2328;--widget-artist:#59636e;--widget-meta:#818b98;--widget-accent:#d51007}}</style>`
     : "";
   const header = options.showHeader
     ? `<text x="20" y="31" fill="${options.textColor}" font-family="system-ui,sans-serif" font-size="17" font-weight="800">${titleText}</text><text x="${options.width - 20}" y="30" text-anchor="end" fill="${options.metaColor}" font-family="system-ui,sans-serif" font-size="11">${options.profile === "header" && options.showUsername ? `@${escapeXml(options.user)}` : escapeXml(provider)}</text>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${options.width}" height="${height}" viewBox="0 0 ${options.width} ${height}" role="img" aria-label="${escapeXml(titleText)}"><title>${escapeXml(titleText)}</title>${autoStyles}<rect width="100%" height="100%" rx="${options.radius}" fill="${options.background}"/>${header}${rows}${wave}${profile}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${options.width}" height="${height}" viewBox="0 0 ${options.width} ${height}" role="img" aria-label="${escapeXml(titleText)}"><title>${escapeXml(titleText)}</title>${autoStyles}<rect width="100%" height="100%" rx="${options.radius}" fill="${options.background}"/>${header}${rows}${statsMarkup}${wave}${profile}</svg>`;
 }
