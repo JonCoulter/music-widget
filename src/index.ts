@@ -118,6 +118,9 @@ app.get("/svg", async (context) => {
           }
         }
         artwork.set(track.imageUrl, resolved ?? candidates[0]);
+        if (!verifiedArtwork.has(track.imageUrl) && artwork.get(track.imageUrl)) {
+          verifiedArtwork.add(track.imageUrl);
+        }
       }
     };
     if (options.requireArtwork) {
