@@ -2,6 +2,7 @@ import type { ProfileStats, Provider, Track } from "../types";
 
 const API = "https://api.listenbrainz.org/1";
 const OPTIMISTIC_NOW_PLAYING_WINDOW_MS = 5 * 60 * 1000;
+const musicBrainzArtworkCache = new Map<string, { expires: number; url?: string }>();
 
 function text(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -50,6 +51,43 @@ function mapRecording(recording: any, index: number): Track {
     rank: index + 1,
     playCount: Number.isFinite(recording.listen_count) ? recording.listen_count : undefined
   };
+}
+
+async function lookupArtworkByName(track: Track, context: Parameters<Provider["recent"]>[2]): Promise<string | undefined> {
+  const key = `${track.artist.toLowerCase()}|${track.title.toLowerCase()}|${track.album.toLowerCase()}`;
+  const cached = musicBrainzArtworkCache.get(key);
+  if (cached && cached.expires > Date.now()) return cached.url;
+  try {
+    const query = `artist:"${track.artist}" AND recording:"${track.title}"`;
+    const params = new URLSearchParams({
+      query,
+      fmt: "json",
+      limit: "1",
+      inc: "releases"
+    });
+    const response = await context.fetch(`https://musicbrainz.org/ws/2/recording/?${params}`, {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "music-widget/1.0 (https://github.com/JonCoulter/music-widget)"
+      },
+      signal: AbortSignal.timeout(1800)
+    });
+    if (!response.ok) return undefined;
+    const data: any = await response.json();
+    const releaseMbid = text(data.recordings?.[0]?.releases?.[0]?.id);
+    const url = releaseMbid ? `https://coverartarchive.org/release/${releaseMbid}/front-250` : undefined;
+    musicBrainzArtworkCache.set(key, { expires: Date.now() + 24 * 60 * 60 * 1000, url });
+    return url;
+  } catch {
+    musicBrainzArtworkCache.set(key, { expires: Date.now() + 60 * 1000 });
+    return undefined;
+  }
+}
+
+async function enrichNowPlaying(track: Track, context: Parameters<Provider["recent"]>[2]): Promise<Track> {
+  if (track.imageUrl) return track;
+  const imageUrl = await lookupArtworkByName(track, context);
+  return imageUrl ? { ...track, imageUrl, imageUrls: [imageUrl] } : track;
 }
 
 const statsRanges: Record<string, string> = {
@@ -125,7 +163,7 @@ export async function getContent(
   if (mode === "now") {
     const data = await request(`/user/${encodedUser}/playing-now`, context);
     const listen = data?.payload?.listens?.find((item: any) => item.playing_now);
-    return listen ? [{ ...mapListen(listen), nowPlaying: true }] : [];
+    return listen ? [await enrichNowPlaying({ ...mapListen(listen), nowPlaying: true }, context)] : [];
   }
   if (mode === "recent" || mode === "history") {
     const count = mode === "recent" ? 1 : Math.min(100, limit);
@@ -136,8 +174,11 @@ export async function getContent(
         ])
       : [undefined, await request(`/user/${encodedUser}/listens?count=${count}`, context)];
     const playingListen = playing?.payload?.listens?.find((item: any) => item.playing_now);
+    const playingTrack = playingListen
+      ? await enrichNowPlaying({ ...mapListen(playingListen), nowPlaying: true }, context)
+      : undefined;
     const tracks = [
-      ...(playingListen ? [{ ...mapListen(playingListen), nowPlaying: true }] : []),
+      ...(playingTrack ? [playingTrack] : []),
       ...(data?.payload?.listens ?? []).map(mapListen)
     ];
     const deduplicated = tracks.filter((track: Track, index: number) => index === 0
